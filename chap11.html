@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+
+<html lang="en"> <head> <meta charset="UTF-8"> <meta name="viewport" content="width=device-width, initial-scale=1.0"> <title>Chapter 11: The Interface Inscription</title> <style> /* --- RPG THEME CORE VARIABLES --- */ :root { --bg-dark: #050505; --bg-panel: #110f0e; --sidebar-bg: #0a0807; --text-primary: #cbbca0; --text-header: #f8b700; --text-highlight: #ffdd57; --border-gold: #c79c6e; --border-dim: #4a3e32; --accent-rare: #0070dd; --accent-epic: #a335ee; --accent-legendary: #ff8000; --code-bg: #1e1e1e; }
+
+    /* --- LAYOUT & SCROLLING --- */
+    * { box-sizing: border-box; }
+    
+    body {
+        margin: 0;
+        padding: 0;
+        background-color: var(--bg-dark);
+        color: var(--text-primary);
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        height: 100vh;
+        display: grid;
+        grid-template-columns: 300px 1fr; /* Sidebar | Content */
+        grid-template-rows: 80px 1fr;     /* Header | Main */
+        grid-template-areas: 
+            "logo header"
+            "sidebar content";
+        overflow: hidden;
+    }
+
+    /* --- HEADER AREA --- */
+    header {
+        grid-area: header;
+        background: linear-gradient(to bottom, #1a1510, #050505);
+        border-bottom: 2px solid var(--border-gold);
+        display: flex;
+        align-items: center;
+        padding: 0 40px;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.8);
+        z-index: 10;
+    }
+    
+    h1 {
+        font-family: 'Cinzel', serif; /* If available, else serif */
+        color: var(--text-header);
+        text-transform: uppercase;
+        letter-spacing: 2px;
+        font-size: 1.8rem;
+        margin: 0;
+        text-shadow: 0 0 10px rgba(248, 183, 0, 0.4);
+    }
+
+    .logo-area {
+        grid-area: logo;
+        background-color: var(--sidebar-bg);
+        border-bottom: 2px solid var(--border-gold);
+        border-right: 2px solid var(--border-dim);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+        color: var(--border-gold);
+        font-size: 1.2rem;
+        letter-spacing: 3px;
+    }
+
+    /* --- SIDEBAR NAVIGATION (<ASIDE>) --- */
+    aside {
+        grid-area: sidebar;
+        background-color: var(--sidebar-bg);
+        border-right: 2px solid var(--border-dim);
+        overflow-y: auto;
+        padding: 20px 0;
+    }
+
+    aside .nav-category {
+        padding: 15px 25px 5px 25px;
+        color: var(--text-highlight);
+        font-size: 0.8rem;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        opacity: 0.7;
+        margin-top: 10px;
+    }
+
+    aside nav a {
+        display: block;
+        padding: 12px 25px;
+        color: #999;
+        text-decoration: none;
+        transition: all 0.2s ease;
+        border-left: 3px solid transparent;
+        font-size: 0.95rem;
+    }
+
+    aside nav a:hover {
+        background: linear-gradient(90deg, rgba(199, 156, 110, 0.1), transparent);
+        color: var(--text-primary);
+        border-left-color: var(--border-gold);
+        padding-left: 30px; /* Slide effect */
+    }
+
+    aside nav a.active {
+        color: var(--text-header);
+        background: linear-gradient(90deg, rgba(248, 183, 0, 0.1), transparent);
+        border-left-color: var(--text-header);
+        font-weight: bold;
+    }
+
+    /* --- MAIN CONTENT SCROLL AREA --- */
+    main {
+        grid-area: content;
+        padding: 0;
+        overflow-y: auto;
+        scroll-behavior: smooth;
+        background-image: url('[https://www.transparenttextures.com/patterns/black-scales.png](https://www.transparenttextures.com/patterns/black-scales.png)');
+    }
+
+    .content-wrapper {
+        max-width: 1100px;
+        margin: 0 auto;
+        padding: 60px;
+    }
+
+    /* --- TYPOGRAPHY & ELEMENTS --- */
+    h2 {
+        font-family: 'Georgia', serif;
+        color: #fff;
+        font-size: 2.2rem;
+        border-bottom: 1px solid var(--border-dim);
+        padding-bottom: 15px;
+        margin-top: 60px;
+    }
+    
+    h3 {
+        color: var(--border-gold);
+        font-size: 1.5rem;
+        margin-top: 40px;
+        margin-bottom: 15px;
+        display: flex;
+        align-items: center;
+    }
+    
+    h3::before {
+        content: "◆";
+        margin-right: 10px;
+        font-size: 0.8em;
+        color: var(--accent-rare);
+    }
+
+    p {
+        line-height: 1.8;
+        margin-bottom: 20px;
+        color: #ccc;
+    }
+
+    /* --- CUSTOM RPG COMPONENTS --- */
+    
+    /* 1. The Scroll/Paper Box */
+    .lore-box {
+        background: #1a1817;
+        border: 1px solid var(--border-dim);
+        padding: 25px;
+        border-radius: 4px;
+        box-shadow: inset 0 0 20px rgba(0,0,0,0.8);
+        margin: 30px 0;
+    }
+
+    /* 2. Spell/Mnemonic Box */
+    .spell-card {
+        background: linear-gradient(135deg, rgba(163, 53, 238, 0.1), transparent);
+        border: 1px solid var(--accent-epic);
+        border-left-width: 5px;
+        padding: 20px;
+        margin: 30px 0;
+        border-radius: 0 5px 5px 0;
+    }
+    .spell-title {
+        color: var(--accent-epic);
+        font-weight: bold;
+        text-transform: uppercase;
+        display: block;
+        margin-bottom: 10px;
+        letter-spacing: 1px;
+    }
+
+    /* 3. The Loot Table */
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        background-color: #0f0f0f;
+        border: 1px solid var(--border-dim);
+        margin: 30px 0;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.5);
+    }
+    th {
+        background-color: #241e19;
+        color: var(--text-header);
+        padding: 15px;
+        text-align: left;
+        border-bottom: 2px solid var(--border-gold);
+        text-transform: uppercase;
+        font-size: 0.9rem;
+    }
+    td {
+        padding: 15px;
+        border-bottom: 1px solid #333;
+        vertical-align: top;
+    }
+    tr:hover td {
+        background-color: rgba(255, 255, 255, 0.03);
+    }
+
+    /* 4. Code Runes */
+    .code-rune {
+        background-color: var(--code-bg);
+        border: 1px solid #333;
+        border-radius: 5px;
+        padding: 20px;
+        font-family: 'Consolas', 'Monaco', monospace;
+        font-size: 0.9rem;
+        color: #d4d4d4;
+        overflow-x: auto;
+        margin: 20px 0;
+        position: relative;
+    }
+    .code-rune::before {
+        content: "UI SCRIPT";
+        position: absolute;
+        top: 0;
+        right: 0;
+        background: #333;
+        color: #fff;
+        font-size: 0.7rem;
+        padding: 2px 8px;
+        border-bottom-left-radius: 5px;
+    }
+    .kw { color: #569cd6; } /* Keyword */
+    .ty { color: #4ec9b0; } /* Type */
+    .fn { color: #dcdcaa; } /* Function */
+    .str { color: #ce9178; } /* String */
+    .com { color: #6a9955; } /* Comment */
+
+    /* 5. Image Slot */
+    .img-slot {
+        background: #0a0a0a;
+        border: 1px solid var(--border-dim);
+        padding: 10px;
+        text-align: center;
+        margin: 30px 0;
+        transition: 0.3s;
+    }
+    .img-slot:hover {
+        border-color: var(--border-gold);
+    }
+    .img-slot img {
+        max-width: 100%;
+        height: auto;
+        border-radius: 2px;
+        box-shadow: 0 0 15px rgba(0,0,0,0.5);
+        display: block;
+        margin: 0 auto;
+    }
+    .img-meta {
+        display: block;
+        margin-top: 10px;
+        font-size: 0.8rem;
+        color: var(--accent-rare);
+        font-family: monospace;
+        font-style: italic;
+    }
+
+    /* List Styling */
+    ul.stats-list {
+        list-style: none;
+        padding: 0;
+    }
+    ul.stats-list li {
+        padding: 8px 0;
+        padding-left: 25px;
+        position: relative;
+    }
+    ul.stats-list li::before {
+        content: "⚔";
+        position: absolute;
+        left: 0;
+        color: var(--border-gold);
+    }
+
+</style>
+</head> <body>
+
+<div class="logo-area">BITM 3133</div>
+
+<header>
+    <h1>Lecture 11: User Interface Design</h1>
+</header>
+
+<aside>
+    <div class="nav-category">Core Concepts</div>
+    <nav>
+        <a href="#intro" class="active">The Interface Inscription</a>
+        <a href="#principles">Core Principles</a>
+        <a href="#types">Types of UI</a>
+    </nav>
+
+    <div class="nav-category">Components</div>
+    <nav>
+        <a href="#hud">Heads-Up Display (HUD)</a>
+        <a href="#menus">Navigation Runes (Menus)</a>
+        <a href="#interactive">Interactive Elements</a>
+    </nav>
+
+    <div class="nav-category">Advanced Design</div>
+    <nav>
+        <a href="#accessibility">Accessibility (Inclusivity)</a>
+        <a href="#tools">The Forge (Tools)</a>
+        <a href="#emotional">Emotional Palette</a>
+        <a href="#future">Future Trends</a>
+    </nav>
+</aside>
+
+<main>
+    <div class="content-wrapper">
+
+        <section id="intro">
+            <h2>The Interface Inscription</h2>
+            <div class="lore-box">
+                <strong>Definition:</strong> The User Interface (UI) is the bridge between the player and the game system. It includes visual elements like menus, HUDs, and controls.
+            </div>
+            <p><strong>Why We Cast This Spell:</strong></p>
+            <ul class="stats-list">
+                <li><strong>Enhance Experience:</strong> Ensures smooth and intuitive interactions.</li>
+                <li><strong>Communicate Info:</strong> Provides real-time updates like health, objectives, or scores.</li>
+                <li><strong>Guide Action:</strong> Directs players on what to do and how to navigate the world.</li>
+            </ul>
+        </section>
+
+        <section id="principles">
+            <h2>Principles of Good UI Design</h2>
+            <div class="spell-card">
+                <span class="spell-title">The Four Pillars</span>
+                1. <strong>Simplicity & Clarity:</strong> Intuitive navigation; avoid clutter.<br>
+                2. <strong>Consistency:</strong> Uniform colors, fonts, and patterns.<br>
+                3. <strong>Feedback:</strong> Immediate visual/audio cues (e.g., button clicks).<br>
+                4. <strong>Accessibility:</strong> Usable for all players (colorblind modes, scalable text).
+            </div>
+        </section>
+
+        <section id="types">
+            <h2>Types of UI Magic</h2>
+            <p>Different interfaces serve different immersion levels. Choose wisely.</p>
+            
+            <div class="img-slot">
+                <img src="ui_types_example.jpg" alt="Diegetic vs Non-Diegetic UI Examples">
+                <span class="img-meta">Dead Space (Diegetic) vs Fortnite (Non-Diegetic)</span>
+            </div>
+
+            <table>
+                <tr>
+                    <th>Type</th>
+                    <th>Description</th>
+                    <th>Example</th>
+                </tr>
+                <tr>
+                    <td><strong>Diegetic</strong></td>
+                    <td>Exists within the game world; visible to characters.</td>
+                    <td>Holographic map on a character's arm (Dead Space).</td>
+                </tr>
+                <tr>
+                    <td><strong>Non-Diegetic</strong></td>
+                    <td>Overlays for the player only; not part of the game world.</td>
+                    <td>Health bars and mini-maps (Fortnite).</td>
+                </tr>
+                <tr>
+                    <td><strong>Meta</strong></td>
+                    <td>Combines in-world and overlay elements to convey urgency.</td>
+                    <td>Blood splatter on screen (Call of Duty).</td>
+                </tr>
+                <tr>
+                    <td><strong>Spatial</strong></td>
+                    <td>UI elements positioned in 3D space but not tied to lore.</td>
+                    <td>Floating mission objectives (Splinter Cell).</td>
+                </tr>
+            </table>
+        </section>
+
+        <section id="hud">
+            <h2>Heads-Up Display (HUD)</h2>
+            <p>The HUD provides critical, real-time info without pausing gameplay.</p>
+            
+            <div class="img-slot">
+                <img src="hud_fortnite.jpg" alt="Fortnite HUD Layout">
+                <span class="img-meta">Minimal clutter, high visibility</span>
+            </div>
+
+            <h3><span class="kw">Key Elements</span></h3>
+            <ul class="stats-list">
+                <li><strong>Health Bars:</strong> Visual indicators of vitality.</li>
+                <li><strong>Mini-Maps:</strong> Spatial awareness tools.</li>
+                <li><strong>Ammo/Resources:</strong> Trackers for weapons or collectibles.</li>
+                <li><strong>Objectives:</strong> Current goals or quest progress.</li>
+            </ul>
+            <p><em>Best Practice: Keep it minimal and place essential info in peripheral vision.</em></p>
+        </section>
+
+        <section id="menus">
+            <h2>Navigation Runes (Menus)</h2>
+            <div class="lore-box">
+                <strong>Role:</strong> Provide access to game features like settings, inventory, and save files.
+            </div>
+            <h3>Types of Menus</h3>
+            <ul class="stats-list">
+                <li><strong>Main Menu:</strong> Start game, Load, Settings, Exit.</li>
+                <li><strong>Pause Menu:</strong> Access settings or save/load mid-game.</li>
+                <li><strong>Inventory:</strong> Manage items, resources, and upgrades.</li>
+                <li><strong>Settings:</strong> Adjust graphics, audio, and controls.</li>
+            </ul>
+        </section>
+
+        <section id="interactive">
+            <h2>Interactive Elements</h2>
+            <p>Components players actively use to control the game.</p>
+            
+            <div class="img-slot">
+                <img src="mass_effect_dialogue.jpg" alt="Mass Effect Dialogue Wheel">
+                <span class="img-meta">Interactive Dialogue System</span>
+            </div>
+
+            <div class="code-rune">
+<span class="kw">public void</span> <span class="fn">OnButtonClick</span>() { <span class="com">// Trigger action</span> AudioManager.<span class="fn">Play</span>(<span class="str">"ClickSound"</span>); GameManager.<span class="fn">LoadScene</span>(<span class="str">"Level1"</span>); } </div>
+
+            <ul class="stats-list">
+                <li><strong>Buttons:</strong> Trigger actions (Start, Exit).</li>
+                <li><strong>Sliders:</strong> Adjust continuous values (Volume, Brightness).</li>
+                <li><strong>Dialogue Options:</strong> Choices that affect the narrative.</li>
+            </ul>
+        </section>
+
+        <section id="accessibility">
+            <h2>Accessibility (Inclusivity)</h2>
+            <div class="lore-box">
+                <strong>Goal:</strong> Ensure the game is playable by people with diverse abilities.
+            </div>
+            
+            <div class="img-slot">
+                <img src="accessibility_settings.jpg" alt="Game Accessibility Settings">
+                <span class="img-meta">Colorblind modes and scalable text</span>
+            </div>
+
+            <div class="spell-card">
+                <span class="spell-title">Essential Features</span>
+                1. <strong>Scalable Text:</strong> Adjust size for readability.<br>
+                2. <strong>Colorblind Modes:</strong> Alternative palettes (e.g., Tritanope).<br>
+                3. <strong>Subtitles:</strong> Text for dialogue and sound effects.<br>
+                4. <strong>Remapping:</strong> Customizable controls.
+            </div>
+        </section>
+
+        <section id="tools">
+            <h2>The Forge (Tools)</h2>
+            <p>Artifacts used to craft the interface.</p>
+            <table>
+                <tr>
+                    <th>Tool</th>
+                    <th>Usage</th>
+                </tr>
+                <tr>
+                    <td><strong>Unity Canvas</strong></td>
+                    <td>The foundation for all UI elements in Unity.</td>
+                </tr>
+                <tr>
+                    <td><strong>Adobe XD / Figma</strong></td>
+                    <td>Prototyping and visualizing layouts.</td>
+                </tr>
+                <tr>
+                    <td><strong>Photoshop</strong></td>
+                    <td>Creating icons, textures, and assets.</td>
+                </tr>
+            </table>
+        </section>
+
+        <section id="emotional">
+            <h2>The Emotional Palette</h2>
+            <p>Using design to evoke specific feelings.</p>
+            <ul class="stats-list">
+                <li><strong>Warm Colors (Red/Orange):</strong> Urgency, excitement, danger.</li>
+                <li><strong>Cool Colors (Blue/Green):</strong> Calmness, safety, focus.</li>
+                <li><strong>Animation:</strong> Smooth transitions feel polished; shaking buttons indicate errors.</li>
+            </ul>
+        </section>
+
+        <section id="future">
+            <h2>Future Trends</h2>
+            <div class="img-slot">
+                <img src="vr_ui_design.jpg" alt="VR Spatial UI">
+                <span class="img-meta">Spatial interfaces for VR/AR</span>
+            </div>
+            <ul class="stats-list">
+                <li><strong>AI-Driven Adaptive UI:</strong> Adjusts based on player skill (e.g., hiding tutorials for experts).</li>
+                <li><strong>Haptic Feedback:</strong> Tactile sensations for button presses (vibration).</li>
+                <li><strong>Spatial UI (VR/AR):</strong> Interfaces placed naturally in 3D space, interacting with the environment.</li>
+            </ul>
+        </section>
+
+    </div>
+</main>
+
+<script>
+    // Simple active link highlighter
+    const sections = document.querySelectorAll('section');
+    const navLi = document.querySelectorAll('aside nav a');
+
+    document.querySelector('main').addEventListener('scroll', () => {
+        let current = '';
+        sections.forEach(section => {
+            const sectionTop = section.offsetTop;
+            if (document.querySelector('main').scrollTop >= (sectionTop - 150)) {
+                current = section.getAttribute('id');
+            }
+        });
+        navLi.forEach(a => {
+            a.classList.remove('active');
+            if (a.getAttribute('href') === '#' + current) {
+                a.classList.add('active');
+            }
+        });
+    });
+</script>
+</body> </html>

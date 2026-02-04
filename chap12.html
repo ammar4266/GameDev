@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+
+<html lang="en"> <head> <meta charset="UTF-8"> <meta name="viewport" content="width=device-width, initial-scale=1.0"> <title>Chapter 12: Multiplayer Architectures</title> <style> /* --- RPG THEME CORE VARIABLES --- */ :root { --bg-dark: #050505; --bg-panel: #110f0e; --sidebar-bg: #0a0807; --text-primary: #cbbca0; --text-header: #f8b700; --text-highlight: #ffdd57; --border-gold: #c79c6e; --border-dim: #4a3e32; --accent-rare: #0070dd; --accent-epic: #a335ee; --accent-legendary: #ff8000; --code-bg: #1e1e1e; }
+
+    /* --- LAYOUT & SCROLLING --- */
+    * { box-sizing: border-box; }
+    
+    body {
+        margin: 0;
+        padding: 0;
+        background-color: var(--bg-dark);
+        color: var(--text-primary);
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        height: 100vh;
+        display: grid;
+        grid-template-columns: 300px 1fr; /* Sidebar | Content */
+        grid-template-rows: 80px 1fr;     /* Header | Main */
+        grid-template-areas: 
+            "logo header"
+            "sidebar content";
+        overflow: hidden;
+    }
+
+    /* --- HEADER AREA --- */
+    header {
+        grid-area: header;
+        background: linear-gradient(to bottom, #1a1510, #050505);
+        border-bottom: 2px solid var(--border-gold);
+        display: flex;
+        align-items: center;
+        padding: 0 40px;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.8);
+        z-index: 10;
+    }
+    
+    h1 {
+        font-family: 'Cinzel', serif; /* If available, else serif */
+        color: var(--text-header);
+        text-transform: uppercase;
+        letter-spacing: 2px;
+        font-size: 1.8rem;
+        margin: 0;
+        text-shadow: 0 0 10px rgba(248, 183, 0, 0.4);
+    }
+
+    .logo-area {
+        grid-area: logo;
+        background-color: var(--sidebar-bg);
+        border-bottom: 2px solid var(--border-gold);
+        border-right: 2px solid var(--border-dim);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+        color: var(--border-gold);
+        font-size: 1.2rem;
+        letter-spacing: 3px;
+    }
+
+    /* --- SIDEBAR NAVIGATION (<ASIDE>) --- */
+    aside {
+        grid-area: sidebar;
+        background-color: var(--sidebar-bg);
+        border-right: 2px solid var(--border-dim);
+        overflow-y: auto;
+        padding: 20px 0;
+    }
+
+    aside .nav-category {
+        padding: 15px 25px 5px 25px;
+        color: var(--text-highlight);
+        font-size: 0.8rem;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        opacity: 0.7;
+        margin-top: 10px;
+    }
+
+    aside nav a {
+        display: block;
+        padding: 12px 25px;
+        color: #999;
+        text-decoration: none;
+        transition: all 0.2s ease;
+        border-left: 3px solid transparent;
+        font-size: 0.95rem;
+    }
+
+    aside nav a:hover {
+        background: linear-gradient(90deg, rgba(199, 156, 110, 0.1), transparent);
+        color: var(--text-primary);
+        border-left-color: var(--border-gold);
+        padding-left: 30px; /* Slide effect */
+    }
+
+    aside nav a.active {
+        color: var(--text-header);
+        background: linear-gradient(90deg, rgba(248, 183, 0, 0.1), transparent);
+        border-left-color: var(--text-header);
+        font-weight: bold;
+    }
+
+    /* --- MAIN CONTENT SCROLL AREA --- */
+    main {
+        grid-area: content;
+        padding: 0;
+        overflow-y: auto;
+        scroll-behavior: smooth;
+        background-image: url('[https://www.transparenttextures.com/patterns/black-scales.png](https://www.transparenttextures.com/patterns/black-scales.png)');
+    }
+
+    .content-wrapper {
+        max-width: 1100px;
+        margin: 0 auto;
+        padding: 60px;
+    }
+
+    /* --- TYPOGRAPHY & ELEMENTS --- */
+    h2 {
+        font-family: 'Georgia', serif;
+        color: #fff;
+        font-size: 2.2rem;
+        border-bottom: 1px solid var(--border-dim);
+        padding-bottom: 15px;
+        margin-top: 60px;
+    }
+    
+    h3 {
+        color: var(--border-gold);
+        font-size: 1.5rem;
+        margin-top: 40px;
+        margin-bottom: 15px;
+        display: flex;
+        align-items: center;
+    }
+    
+    h3::before {
+        content: "◆";
+        margin-right: 10px;
+        font-size: 0.8em;
+        color: var(--accent-rare);
+    }
+
+    p {
+        line-height: 1.8;
+        margin-bottom: 20px;
+        color: #ccc;
+    }
+
+    /* --- CUSTOM RPG COMPONENTS --- */
+    
+    /* 1. The Scroll/Paper Box */
+    .lore-box {
+        background: #1a1817;
+        border: 1px solid var(--border-dim);
+        padding: 25px;
+        border-radius: 4px;
+        box-shadow: inset 0 0 20px rgba(0,0,0,0.8);
+        margin: 30px 0;
+    }
+
+    /* 2. Spell/Mnemonic Box */
+    .spell-card {
+        background: linear-gradient(135deg, rgba(163, 53, 238, 0.1), transparent);
+        border: 1px solid var(--accent-epic);
+        border-left-width: 5px;
+        padding: 20px;
+        margin: 30px 0;
+        border-radius: 0 5px 5px 0;
+    }
+    .spell-title {
+        color: var(--accent-epic);
+        font-weight: bold;
+        text-transform: uppercase;
+        display: block;
+        margin-bottom: 10px;
+        letter-spacing: 1px;
+    }
+
+    /* 3. The Loot Table */
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        background-color: #0f0f0f;
+        border: 1px solid var(--border-dim);
+        margin: 30px 0;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.5);
+    }
+    th {
+        background-color: #241e19;
+        color: var(--text-header);
+        padding: 15px;
+        text-align: left;
+        border-bottom: 2px solid var(--border-gold);
+        text-transform: uppercase;
+        font-size: 0.9rem;
+    }
+    td {
+        padding: 15px;
+        border-bottom: 1px solid #333;
+        vertical-align: top;
+    }
+    tr:hover td {
+        background-color: rgba(255, 255, 255, 0.03);
+    }
+
+    /* 4. Code Runes */
+    .code-rune {
+        background-color: var(--code-bg);
+        border: 1px solid #333;
+        border-radius: 5px;
+        padding: 20px;
+        font-family: 'Consolas', 'Monaco', monospace;
+        font-size: 0.9rem;
+        color: #d4d4d4;
+        overflow-x: auto;
+        margin: 20px 0;
+        position: relative;
+    }
+    .code-rune::before {
+        content: "SERVER LOGIC";
+        position: absolute;
+        top: 0;
+        right: 0;
+        background: #333;
+        color: #fff;
+        font-size: 0.7rem;
+        padding: 2px 8px;
+        border-bottom-left-radius: 5px;
+    }
+    .kw { color: #569cd6; } /* Keyword */
+    .ty { color: #4ec9b0; } /* Type */
+    .fn { color: #dcdcaa; } /* Function */
+    .str { color: #ce9178; } /* String */
+    .com { color: #6a9955; } /* Comment */
+
+    /* 5. Image Slot */
+    .img-slot {
+        background: #0a0a0a;
+        border: 1px solid var(--border-dim);
+        padding: 10px;
+        text-align: center;
+        margin: 30px 0;
+        transition: 0.3s;
+    }
+    .img-slot:hover {
+        border-color: var(--border-gold);
+    }
+    .img-slot img {
+        max-width: 100%;
+        height: auto;
+        border-radius: 2px;
+        box-shadow: 0 0 15px rgba(0,0,0,0.5);
+        display: block;
+        margin: 0 auto;
+    }
+    .img-meta {
+        display: block;
+        margin-top: 10px;
+        font-size: 0.8rem;
+        color: var(--accent-rare);
+        font-family: monospace;
+        font-style: italic;
+    }
+
+    /* List Styling */
+    ul.stats-list {
+        list-style: none;
+        padding: 0;
+    }
+    ul.stats-list li {
+        padding: 8px 0;
+        padding-left: 25px;
+        position: relative;
+    }
+    ul.stats-list li::before {
+        content: "⚔";
+        position: absolute;
+        left: 0;
+        color: var(--border-gold);
+    }
+
+</style>
+</head> <body>
+
+<div class="logo-area">BITM 3133</div>
+
+<header>
+    <h1>Lecture 12: Multiplayer Game Design</h1>
+</header>
+
+<aside>
+    <div class="nav-category">Core Concepts</div>
+    <nav>
+        <a href="#intro" class="active">The Shared Realm</a>
+        <a href="#history">Chronicles (History)</a>
+        <a href="#modes">Modes of Engagement</a>
+    </nav>
+
+    <div class="nav-category">Networking</div>
+    <nav>
+        <a href="#network">The Server Architecture</a>
+        <a href="#gameloop">The Infinite Loop</a>
+        <a href="#challenges">Latency & Lag</a>
+    </nav>
+
+    <div class="nav-category">Community</div>
+    <nav>
+        <a href="#social">Social Systems</a>
+        <a href="#security">Anti-Cheat Wards</a>
+        <a href="#trends">Future Visions</a>
+    </nav>
+</aside>
+
+<main>
+    <div class="content-wrapper">
+
+        <section id="intro">
+            <h2>The Shared Realm</h2>
+            <div class="lore-box">
+                <strong>Definition:</strong> Multiplayer games are environments where multiple players interact in the same virtual space, either cooperatively or competitively.
+            </div>
+            
+            <div class="img-slot">
+                <img src="multiplayer_examples_collage.jpg" alt="Fortnite, Among Us, Roblox Gameplay">
+                <span class="img-meta">Diverse multiplayer experiences</span>
+            </div>
+
+            <p><strong>Why We Build Them:</strong></p>
+            <ul class="stats-list">
+                <li><strong>Social Interaction:</strong> Enhances engagement through human connection.</li>
+                <li><strong>Longevity:</strong> Increases replayability beyond scripted content.</li>
+                <li><strong>Innovation:</strong> Drives networking and gameplay mechanics forward.</li>
+            </ul>
+        </section>
+
+        <section id="history">
+            <h2>Chronicles of Evolution</h2>
+            <table>
+                <tr>
+                    <th>Era</th>
+                    <th>Key Milestone</th>
+                    <th>Example</th>
+                </tr>
+                <tr>
+                    <td><strong>Early Days (70s-80s)</strong></td>
+                    <td>Local play introduction.</td>
+                    <td>Pong (1972)</td>
+                </tr>
+                <tr>
+                    <td><strong>LAN Era (90s)</strong></td>
+                    <td>Local Area Network gaming.</td>
+                    <td>Doom (1993)</td>
+                </tr>
+                <tr>
+                    <td><strong>MMO Era (2000s)</strong></td>
+                    <td>Massive persistent worlds.</td>
+                    <td>World of Warcraft (2004)</td>
+                </tr>
+                <tr>
+                    <td><strong>Modern Era (2010s)</strong></td>
+                    <td>Battle Royale & Cross-play.</td>
+                    <td>Fortnite (2017)</td>
+                </tr>
+            </table>
+        </section>
+
+        <section id="modes">
+            <h2>Modes of Engagement</h2>
+            <p>How players interact determines the rules of the realm.</p>
+            <ul class="stats-list">
+                <li><strong>Cooperative (Co-op):</strong> Players unite for a common goal (Left 4 Dead).</li>
+                <li><strong>PvP (Player vs Player):</strong> Direct competition (Counter-Strike).</li>
+                <li><strong>Asynchronous:</strong> Turn-based interaction without real-time pressure (Clash of Clans).</li>
+                <li><strong>Sandbox:</strong> Freedom to create and explore together (Minecraft, Roblox).</li>
+            </ul>
+            <div class="img-slot">
+                <img src="game_modes_collage.jpg" alt="Clash of Clans and Roblox">
+                <span class="img-meta">Asynchronous vs Sandbox Gameplay</span>
+            </div>
+        </section>
+
+        <section id="network">
+            <h2>The Server Architecture</h2>
+            <p>The invisible threads connecting the world.</p>
+            
+            <div class="img-slot">
+                <img src="network_topology_diagram.jpg" alt="Client-Server vs P2P Diagram">
+                <span class="img-meta">Network Topology Visualized</span>
+            </div>
+
+            <div class="spell-card">
+                <span class="spell-title">Server Models</span>
+                1. <strong>Dedicated Server:</strong> Centralized control, high reliability, expensive (Fortnite).<br>
+                2. <strong>Peer-to-Peer (P2P):</strong> Players connect directly, cheap, prone to cheating (Age of Empires II).<br>
+                3. <strong>Hybrid:</strong> Dedicated matchmaking with P2P gameplay (Destiny 2).
+            </div>
+        </section>
+
+        <section id="gameloop">
+            <h2>The Multiplayer Game Loop</h2>
+            <div class="lore-box">
+                <strong>Process:</strong> The cycle of updating the game state and synchronizing all players in real-time.
+            </div>
+            <div class="code-rune">
+<span class="kw">function</span> <span class="fn">GameLoop</span>() { <span class="com">// 1. Process Input</span> <span class="fn">ReceivePlayerActions</span>();
+
+<span class="com">// 2. Update Game State</span>
+<span class="fn">SyncPositions</span>();
+<span class="fn">CalculatePhysics</span>();
+
+<span class="com">// 3. Render</span>
+<span class="fn">DisplayFrame</span>();
+} </div> </section>
+
+        <section id="challenges">
+            <h2>The Curses: Latency & Cheating</h2>
+            <h3>Latency (The Lag)</h3>
+            <p>Delay in data transmission. High ping disrupts the illusion of real-time interaction.</p>
+            <ul class="stats-list">
+                <li><strong>Solution:</strong> Prediction algorithms and lag compensation.</li>
+            </ul>
+
+            <h3>Cheating (The Corruption)</h3>
+            <p>Exploits like Aimbots or Wallhacks destroy fairness.</p>
+            <ul class="stats-list">
+                <li><strong>Defense:</strong> Server-side validation and anti-cheat software (e.g., Vanguard).</li>
+            </ul>
+        </section>
+
+        <section id="social">
+            <h2>Social Systems</h2>
+            <p>Tools that bind the community together.</p>
+            <div class="img-slot">
+                <img src="communication_ui.jpg" alt="In-Game Chat and Ping System">
+                <span class="img-meta">Communication Interfaces</span>
+            </div>
+            <table>
+                <tr>
+                    <th>Feature</th>
+                    <th>Function</th>
+                </tr>
+                <tr>
+                    <td><strong>Guilds/Clans</strong></td>
+                    <td>Group-based systems for collaboration.</td>
+                </tr>
+                <tr>
+                    <td><strong>Leaderboards</strong></td>
+                    <td>Ranking systems for competitive drive.</td>
+                </tr>
+                <tr>
+                    <td><strong>Communication</strong></td>
+                    <td>Voice chat, text, and "Ping" systems (Apex Legends).</td>
+                </tr>
+            </table>
+        </section>
+
+        <section id="security">
+            <h2>Designing for Scalability</h2>
+            <div class="lore-box">
+                <strong>Scalability:</strong> The ability to handle increasing player counts without crashing.
+            </div>
+            <ul class="stats-list">
+                <li><strong>Load Balancing:</strong> Distributing traffic across multiple servers.</li>
+                <li><strong>Sharding:</strong> Dividing players into isolated instances (World of Warcraft).</li>
+                <li><strong>Cloud Gaming:</strong> Dynamic resource allocation (Google Stadia).</li>
+            </ul>
+        </section>
+
+        <section id="trends">
+            <h2>Future Trends</h2>
+            <ul class="stats-list">
+                <li><strong>Cross-Platform Play:</strong> Seamless play between PC, Console, and Mobile.</li>
+                <li><strong>AI Matchmaking:</strong> Using machine learning for fairer matches.</li>
+                <li><strong>5G Networking:</strong> Enabling low-latency mobile multiplayer.</li>
+                <li><strong>Persistent Worlds:</strong> Universes that evolve even when you are offline.</li>
+            </ul>
+        </section>
+
+    </div>
+</main>
+
+<script>
+    // Simple active link highlighter
+    const sections = document.querySelectorAll('section');
+    const navLi = document.querySelectorAll('aside nav a');
+
+    document.querySelector('main').addEventListener('scroll', () => {
+        let current = '';
+        sections.forEach(section => {
+            const sectionTop = section.offsetTop;
+            if (document.querySelector('main').scrollTop >= (sectionTop - 150)) {
+                current = section.getAttribute('id');
+            }
+        });
+        navLi.forEach(a => {
+            a.classList.remove('active');
+            if (a.getAttribute('href') === '#' + current) {
+                a.classList.add('active');
+            }
+        });
+    });
+</script>
+</body> </html>

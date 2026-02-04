@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BITM 3133 Exam Solution</title>
+    <style>
+        /* --- CORE VARIABLES --- */
+        :root {
+            --bg-dark: #050505;
+            --text-primary: #cbbca0;
+            --text-header: #f8b700;
+            --border-gold: #c79c6e;
+            --box-green-bg: #1e3a1e;
+            --box-green-border: #4caf50;
+            --note-bg: #1a1817;
+            --code-bg: #1e1e1e;
+        }
+
+        body {
+            margin: 0;
+            padding: 40px;
+            background-color: var(--bg-dark);
+            color: var(--text-primary);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+        }
+
+        h1, h2 {
+            color: var(--text-header);
+            text-transform: uppercase;
+            border-bottom: 1px solid var(--border-gold);
+            padding-bottom: 10px;
+        }
+
+        h3 {
+            color: #fff;
+            margin-top: 30px;
+        }
+
+        /* --- THE GREEN ANSWER BOX --- */
+        .answer-box {
+            background-color: var(--box-green-bg);
+            border: 2px solid var(--box-green-border);
+            border-radius: 8px;
+            padding: 20px;
+            margin: 15px 0;
+            color: #e8f5e9;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+        }
+
+        .answer-box strong {
+            color: #a5d6a7; /* Light green for emphasis */
+        }
+
+        /* --- EXTRA NOTES SECTION --- */
+        .extra-notes {
+            background-color: var(--note-bg);
+            border-left: 4px solid var(--text-header);
+            padding: 15px;
+            margin-top: 10px;
+            font-size: 0.95rem;
+            color: #ccc;
+        }
+
+        .extra-notes h4 {
+            margin-top: 0;
+            color: var(--text-header);
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* --- CODE BLOCKS --- */
+        pre {
+            background-color: var(--code-bg);
+            border: 1px solid #333;
+            padding: 15px;
+            border-radius: 5px;
+            overflow-x: auto;
+            color: #d4d4d4;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>BITM 3133: Final Exam Solution (24/25)</h1>
+    </header>
+
+    <section>
+        <h2>Question 1 (20 Marks) - Game Physics</h2>
+
+        <h3>a. Explain game physics and its importance in creating immersive and realistic gameplay. (4 marks)</h3>
+        <div class="answer-box">
+            <p><strong>Explanation:</strong> Game physics utilizes software algorithms (physics engines) to simulate physical systems like gravity, velocity, and fluid dynamics within a game world.</p>
+            <p><strong>Importance:</strong> It creates immersion by ensuring objects behave predictably (e.g., falling when dropped). It enables emergent gameplay where players interact dynamically with the environment rather than watching pre-scripted animations.</p>
+        </div>
+        <div class="extra-notes">
+            <h4>Extra Exam Notes</h4>
+            <ul>
+                <li><strong>Physics Engines:</strong> Unity uses Nvidia PhysX (3D) and Box2D (2D).</li>
+                <li><strong>Collision vs. Trigger:</strong> Physics objects collide physically. "Triggers" allow objects to pass through but send a signal (used for collecting coins or entering zones).</li>
+            </ul>
+        </div>
+
+        <h3>b. Explain rigid body physics and how it works in Unity with gravity and forces. (4 marks)</h3>
+        <div class="answer-box">
+            <p><strong>Concept:</strong> A Rigid Body is an object with mass that is solid and non-deformable. The <code>Rigidbody</code> component in Unity allows a GameObject to be controlled by the physics engine.</p>
+            <p><strong>Function:</strong> When <code>Use Gravity</code> is checked, the object is pulled down (Y-axis). <code>AddForce</code> allows scripts to push the object, with the engine calculating new velocity based on the object's mass (F=ma).</p>
+        </div>
+
+        <h3>c. Explain THREE (3) common colliders in Unity. (6 marks)</h3>
+        <div class="answer-box">
+            <ul>
+                <li><strong>Box Collider:</strong> A simple cube shape. Used for crates, floors, and walls. Efficient to calculate.</li>
+                <li><strong>Sphere Collider:</strong> A spherical shape. Used for balls, projectiles, or character interaction radiuses.</li>
+                <li><strong>Mesh Collider:</strong> Uses the object's actual 3D mesh. Used for complex terrain or irregular objects. Expensive to calculate.</li>
+            </ul>
+        </div>
+
+        <h3>d. Explain THREE (3) scenarios where physics enhances gameplay. (6 marks)</h3>
+        <div class="answer-box">
+            <ul>
+                <li><strong>Destructible Environments:</strong> Walls breaking provide tactile feedback and open new tactical paths.</li>
+                <li><strong>Ragdoll Physics:</strong> Replaces static death animations with realistic limb reactions to impact forces.</li>
+                <li><strong>Physics Puzzles:</strong> Using object mass to weigh down pressure plates or stacking crates to reach heights.</li>
+            </ul>
+        </div>
+    </section>
+
+    <section>
+        <h2>Question 2 (20 Marks) - Scripting</h2>
+
+        <h3>a. Discuss the importance of scripting and its role in interactive gameplay. (4 marks)</h3>
+        <div class="answer-box">
+            <p>Scripting is the bridge between game assets and game logic. It defines the rules of the world. It supports interactivity by processing player input (controllers/keyboard) and translating it into character actions, game state changes (win/loss), and UI updates.</p>
+        </div>
+
+        <h3>b. Identify TWO (2) debugging methods in Unity. (4 marks)</h3>
+        <div class="answer-box">
+            <ul>
+                <li><strong>Debug.Log():</strong> Prints values to the Console. Good for tracking variable states in real-time.</li>
+                <li><strong>Breakpoints:</strong> Pauses code execution at a specific line in the IDE. Allows line-by-line inspection of logic to find crashes.</li>
+            </ul>
+        </div>
+
+        <h3>c. Write a Unity C# script for player jumping. (6 marks)</h3>
+        <div class="answer-box">
+<pre>
+using UnityEngine;
+
+public class PlayerJump : MonoBehaviour {
+    public float jumpForce = 5.0f;
+    private Rigidbody rb;
+
+    void Start() {
+        rb = GetComponent&lt;Rigidbody&gt;();
+    }
+
+    void Update() {
+        if (Input.GetKeyDown(KeyCode.Space)) {
+            rb.AddForce(Vector3.up * jumpForce, ForceMode.Impulse);
+        }
+    }
+}
+</pre>
+        </div>
+        <div class="extra-notes">
+            <h4>Extra Exam Notes</h4>
+            <ul>
+                <li><strong>ForceMode.Impulse:</strong> Best for instant forces like jumps or explosions.</li>
+                <li><strong>Time.deltaTime:</strong> Use this when moving objects manually (without Rigidbody) to make movement frame-rate independent.</li>
+            </ul>
+        </div>
+
+        <h3>d. Explain how OOP concepts enhance game scripting. (6 marks)</h3>
+        <div class="answer-box">
+            <ul>
+                <li><strong>Inheritance:</strong> Allows creating a specialized class from a base class. <em>Example:</em> A generic <code>Enemy</code> class has health; a <code>Boss</code> class inherits this but adds a special attack.</li>
+                <li><strong>Encapsulation:</strong> Protects data by making variables <code>private</code>. <em>Example:</em> Preventing other scripts from directly setting <code>Score = 10000</code>, forcing them to use a method <code>AddScore(10)</code> instead.</li>
+            </ul>
+        </div>
+    </section>
+
+    <section>
+        <h2>Question 3 (20 Marks) - Level Design & Animation</h2>
+
+        <h3>a. Explain environmental storytelling. (4 marks)</h3>
+        <div class="answer-box">
+            <p><strong>Definition:</strong> Conveying narrative through the environment rather than text. <strong>Application:</strong> Lighting can highlight clues (e.g., a spotlight on a bloody wall), while object placement (e.g., overturned chairs) suggests a struggle occurred.</p>
+        </div>
+
+        <h3>b. Propose a plan for a game level balancing exploration and challenge. (4 marks)</h3>
+        <div class="answer-box">
+            <p><strong>Design: Branched End Topology</strong></p>
+            <ul>
+                <li><strong>Start:</strong> Safe zone for tutorial/exploration.</li>
+                <li><strong>Middle:</strong> Main path blocked by enemies (Challenge).</li>
+                <li><strong>Branch:</strong> Hidden side path with platforming (Exploration) leading to a power-up (Reward).</li>
+                <li><strong>End:</strong> Boss fight combining combat and platforming.</li>
+            </ul>
+        </div>
+
+        <h3>c. Explain THREE (3) principles of effective level design. (6 marks)</h3>
+        <div class="answer-box">
+            <ul>
+                <li><strong>Guidance:</strong> Using light and color to subconsciously lead the player.</li>
+                <li><strong>Pacing:</strong> Alternating tension (combat) with release (quiet exploration) to prevent fatigue.</li>
+                <li><strong>Immersion:</strong> Ensuring the world feels consistent and "lived-in".</li>
+            </ul>
+        </div>
+
+        <h3>d. Discuss animation blending with examples. (6 marks)</h3>
+        <div class="answer-box">
+            <p><strong>Significance:</strong> Smooths transitions between states so characters don't "snap" awkwardly.</p>
+            <ul>
+                <li><strong>Crossfading:</strong> Blending "Walk" into "Run" based on speed.</li>
+                <li><strong>Layered Blending:</strong> "Reloading" (Upper Body) while "Walking" (Lower Body).</li>
+            </ul>
+        </div>
+    </section>
+
+    <section>
+        <h2>Question 4 (20 Marks) - Multiplayer</h2>
+
+        <h3>a. Explain latency and how to reduce its impact. (4 marks)</h3>
+        <div class="answer-box">
+            <p><strong>Latency:</strong> The delay (ping) between client input and server response. <strong>Solution:</strong> Client-Side Prediction, where the game moves the character locally immediately, before the server confirms it.</p>
+        </div>
+
+        <h3>b. Discuss scalability and ONE technique. (4 marks)</h3>
+        <div class="answer-box">
+            <p><strong>Challenge:</strong> Handling thousands of concurrent players. <strong>Technique:</strong> Sharding (splitting the world into separate server instances) or Instancing (creating temporary copies of a dungeon for a group).</p>
+        </div>
+
+        <h3>c. Client-Server vs P2P Models. (6 marks)</h3>
+        <div class="answer-box">
+            <ul>
+                <li><strong>Client-Server:</strong> Central authority. <em>Pro:</em> Anti-cheat. <em>Con:</em> Expensive.</li>
+                <li><strong>P2P:</strong> Direct player connection. <em>Pro:</em> Cheap. <em>Con:</em> Host advantage/Cheating.</li>
+            </ul>
+        </div>
+
+        <h3>d. Explain THREE (3) social features. (6 marks)</h3>
+        <div class="answer-box">
+            <ul>
+                <li><strong>Guilds/Clans:</strong> Persistent teams for long-term goals.</li>
+                <li><strong>Ping System:</strong> Non-verbal communication for strategy.</li>
+                <li><strong>Leaderboards:</strong> Competitive ranking to drive engagement.</li>
+            </ul>
+        </div>
+    </section>
+
+    <section>
+        <h2>Question 5 (20 Marks) - Indie & UI</h2>
+
+        <h3>a. Explain TWO (2) indie challenges and strategies. (4 marks)</h3>
+        <div class="answer-box">
+            <ul>
+                <li><strong>Lack of Funds:</strong> Overcome via Crowdfunding (Kickstarter) or Grants.</li>
+                <li><strong>Obscurity (Marketing):</strong> Overcome via community building on social media (TikTok/Discord) and Devlogs.</li>
+            </ul>
+        </div>
+
+        <h3>b. Importance of community engagement. (4 marks)</h3>
+        <div class="answer-box">
+            <p><strong>Importance:</strong> Provides free QA testing and word-of-mouth marketing. <strong>Method:</strong> Active Discord interaction, responding to feedback, and releasing demos.</p>
+        </div>
+
+        <h3>c. Diegetic vs Non-Diegetic UI. (6 marks)</h3>
+        <div class="answer-box">
+            <ul>
+                <li><strong>Diegetic:</strong> In-world interface visible to the character (e.g., Dead Space spine health).</li>
+                <li><strong>Non-Diegetic:</strong> Overlay visible only to the player (e.g., HUD health bar).</li>
+            </ul>
+        </div>
+
+        <h3>d. Explain THREE (3) accessibility features in UI. (6 marks)</h3>
+        <div class="answer-box">
+            <ul>
+                <li><strong>Colorblind Modes:</strong> Adjusting palettes for visibility.</li>
+                <li><strong>Scalable Text:</strong> Resizing UI for readability.</li>
+                <li><strong>Control Remapping:</strong> Allowing custom inputs for adaptive controllers.</li>
+            </ul>
+        </div>
+        <div class="extra-notes">
+            <h4>Extra Exam Notes</h4>
+            <ul>
+                <li><strong>Spatial UI:</strong> UI elements floating in 3D space but not strictly "in-world" lore-wise (e.g., labels over enemies).</li>
+                <li><strong>Meta UI:</strong> Effects like "bloody screen" when hurt—not a HUD, but not a physical object either.</li>
+            </ul>
+        </div>
+    </section>
+
+</body>
+</html>

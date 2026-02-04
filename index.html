@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BITM 3133: Course Notes</title>
+    <style>
+        /* --- RPG THEME CORE VARIABLES --- */
+        :root {
+            --bg-dark: #050505;
+            --bg-panel: #110f0e;
+            --text-primary: #cbbca0;
+            --text-header: #f8b700;
+            --text-highlight: #ffdd57;
+            --border-gold: #c79c6e;
+            --border-dim: #4a3e32;
+            --accent-rare: #0070dd;
+            --accent-epic: #a335ee;
+            --accent-legendary: #ff8000;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg-dark);
+            color: var(--text-primary);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-image: url('https://www.transparenttextures.com/patterns/black-scales.png');
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* --- HEADER --- */
+        header {
+            width: 100%;
+            background: linear-gradient(to bottom, #1a1510, #050505);
+            border-bottom: 2px solid var(--border-gold);
+            padding: 40px 20px;
+            text-align: center;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.8);
+        }
+
+        h1 {
+            font-family: 'Cinzel', serif;
+            color: var(--text-header);
+            text-transform: uppercase;
+            letter-spacing: 4px;
+            font-size: 2.5rem;
+            margin: 0;
+            text-shadow: 0 0 15px rgba(248, 183, 0, 0.3);
+        }
+
+        .subtitle {
+            color: var(--border-gold);
+            font-size: 1rem;
+            margin-top: 10px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        /* --- MAIN GRID --- */
+        .archive-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            max-width: 1200px;
+            width: 100%;
+            padding: 50px 20px;
+        }
+
+        /* --- CHAPTER CARDS --- */
+        .tome-card {
+            background-color: var(--bg-panel);
+            border: 1px solid var(--border-dim);
+            border-radius: 4px;
+            padding: 25px;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            text-decoration: none;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            height: 250px;
+        }
+
+        .tome-card:hover {
+            border-color: var(--border-gold);
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+
+        .tome-card::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: var(--border-dim);
+            transition: 0.3s;
+        }
+
+        /* Card Colors based on Topic */
+        .tome-card.ai:hover::before { background: var(--accent-rare); }
+        .tome-card.level:hover::before { background: var(--text-header); }
+        .tome-card.anim:hover::before { background: var(--accent-epic); }
+        .tome-card.ui:hover::before { background: #00bcd4; }
+        .tome-card.multi:hover::before { background: #ff5722; }
+        .tome-card.indie:hover::before { background: #8bc34a; }
+        .tome-card.exam { border: 1px solid var(--accent-legendary); }
+        .tome-card.exam:hover::before { background: var(--accent-legendary); }
+
+        .card-header {
+            font-size: 0.9rem;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 10px;
+        }
+
+        .card-title {
+            font-family: 'Georgia', serif;
+            font-size: 1.5rem;
+            color: #fff;
+            margin: 0;
+        }
+
+        .card-desc {
+            color: #999;
+            font-size: 0.9rem;
+            line-height: 1.6;
+            margin-top: 15px;
+        }
+
+        .enter-btn {
+            align-self: flex-start;
+            margin-top: 20px;
+            color: var(--text-highlight);
+            font-size: 0.9rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .tome-card:hover .enter-btn {
+            text-shadow: 0 0 5px rgba(255, 221, 87, 0.5);
+        }
+
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>BITM 3133</h1>
+        <div class="subtitle">Computer Games Development</div>
+    </header>
+
+    <main class="archive-grid">
+
+        <a href="chap8.html" class="tome-card ai">
+            <div>
+                <div class="card-header">Lecture 8</div>
+                <h2 class="card-title">Chapter 8</h2>
+                <p class="card-desc">Character development, Finite State Machines, and NavMesh pathfinding secrets.</p>
+            </div>
+            <div class="enter-btn">Open Notes &rarr;</div>
+        </a>
+
+        <a href="chap9.html" class="tome-card level">
+            <div>
+                <div class="card-header">Lecture 9</div>
+                <h2 class="card-title">Chapter 9</h2>
+                <p class="card-desc">Level design principles, environmental storytelling, and greyboxing techniques.</p>
+            </div>
+            <div class="enter-btn">Open Notes &rarr;</div>
+        </a>
+
+        <a href="chap10.html" class="tome-card anim">
+            <div>
+                <div class="card-header">Lecture 10</div>
+                <h2 class="card-title">Chapter 10</h2>
+                <p class="card-desc">Advanced animation, motion capture, procedural generation, and rigging.</p>
+            </div>
+            <div class="enter-btn">Open Notes &rarr;</div>
+        </a>
+
+        <a href="chap11.html" class="tome-card ui">
+            <div>
+                <div class="card-header">Lecture 11</div>
+                <h2 class="card-title">Chapter 11</h2>
+                <p class="card-desc">User Interface design, HUDs, diegetic elements, and accessibility.</p>
+            </div>
+            <div class="enter-btn">Open Notes &rarr;</div>
+        </a>
+
+        <a href="chap12.html" class="tome-card multi">
+            <div>
+                <div class="card-header">Lecture 12</div>
+                <h2 class="card-title">Chapter 12</h2>
+                <p class="card-desc">Network topologies, server logic, latency, and social game systems.</p>
+            </div>
+            <div class="enter-btn">Open Notes &rarr;</div>
+        </a>
+
+        <a href="chap13.html" class="tome-card indie">
+            <div>
+                <div class="card-header">Lecture 13</div>
+                <h2 class="card-title">Chapter 13</h2>
+                <p class="card-desc">Indie game characteristics, marketing, funding, and small team tactics.</p>
+            </div>
+            <div class="enter-btn">Open Notes &rarr;</div>
+        </a>
+
+        <a href="answer2425.html" class="tome-card exam">
+            <div>
+                <div class="card-header" style="color: var(--accent-legendary);">Final Exam</div>
+                <h2 class="card-title" style="color: var(--text-header);">Answer Scheme</h2>
+                <p class="card-desc">The complete solution key for the 2024/2025 Final Examination.</p>
+            </div>
+            <div class="enter-btn" style="color: var(--accent-legendary);">Open Notes &rarr;</div>
+        </a>
+
+    </main>
+
+</body>
+</html>

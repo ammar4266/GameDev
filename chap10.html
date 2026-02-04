@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chapter 10: The Animator's Grimoire</title>
+    <style>
+        /* --- RPG THEME CORE VARIABLES --- */
+        :root {
+            --bg-dark: #050505;
+            --bg-panel: #110f0e;
+            --sidebar-bg: #0a0807;
+            --text-primary: #cbbca0;
+            --text-header: #f8b700;
+            --text-highlight: #ffdd57;
+            --border-gold: #c79c6e;
+            --border-dim: #4a3e32;
+            --accent-rare: #0070dd;
+            --accent-epic: #a335ee;
+            --accent-legendary: #ff8000;
+            --code-bg: #1e1e1e;
+        }
+
+        /* --- LAYOUT & SCROLLING --- */
+        * { box-sizing: border-box; }
+        
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg-dark);
+            color: var(--text-primary);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            height: 100vh;
+            display: grid;
+            grid-template-columns: 300px 1fr; /* Sidebar | Content */
+            grid-template-rows: 80px 1fr;     /* Header | Main */
+            grid-template-areas: 
+                "logo header"
+                "sidebar content";
+            overflow: hidden;
+        }
+
+        /* --- HEADER AREA --- */
+        header {
+            grid-area: header;
+            background: linear-gradient(to bottom, #1a1510, #050505);
+            border-bottom: 2px solid var(--border-gold);
+            display: flex;
+            align-items: center;
+            padding: 0 40px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.8);
+            z-index: 10;
+        }
+        
+        h1 {
+            font-family: 'Cinzel', serif; /* If available, else serif */
+            color: var(--text-header);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-size: 1.8rem;
+            margin: 0;
+            text-shadow: 0 0 10px rgba(248, 183, 0, 0.4);
+        }
+
+        .logo-area {
+            grid-area: logo;
+            background-color: var(--sidebar-bg);
+            border-bottom: 2px solid var(--border-gold);
+            border-right: 2px solid var(--border-dim);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: var(--border-gold);
+            font-size: 1.2rem;
+            letter-spacing: 3px;
+        }
+
+        /* --- SIDEBAR NAVIGATION (<ASIDE>) --- */
+        aside {
+            grid-area: sidebar;
+            background-color: var(--sidebar-bg);
+            border-right: 2px solid var(--border-dim);
+            overflow-y: auto;
+            padding: 20px 0;
+        }
+
+        aside .nav-category {
+            padding: 15px 25px 5px 25px;
+            color: var(--text-highlight);
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            opacity: 0.7;
+            margin-top: 10px;
+        }
+
+        aside nav a {
+            display: block;
+            padding: 12px 25px;
+            color: #999;
+            text-decoration: none;
+            transition: all 0.2s ease;
+            border-left: 3px solid transparent;
+            font-size: 0.95rem;
+        }
+
+        aside nav a:hover {
+            background: linear-gradient(90deg, rgba(199, 156, 110, 0.1), transparent);
+            color: var(--text-primary);
+            border-left-color: var(--border-gold);
+            padding-left: 30px; /* Slide effect */
+        }
+
+        aside nav a.active {
+            color: var(--text-header);
+            background: linear-gradient(90deg, rgba(248, 183, 0, 0.1), transparent);
+            border-left-color: var(--text-header);
+            font-weight: bold;
+        }
+
+        /* --- MAIN CONTENT SCROLL AREA --- */
+        main {
+            grid-area: content;
+            padding: 0;
+            overflow-y: auto;
+            scroll-behavior: smooth;
+            background-image: url('https://www.transparenttextures.com/patterns/black-scales.png');
+        }
+
+        .content-wrapper {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 60px;
+        }
+
+        /* --- TYPOGRAPHY & ELEMENTS --- */
+        h2 {
+            font-family: 'Georgia', serif;
+            color: #fff;
+            font-size: 2.2rem;
+            border-bottom: 1px solid var(--border-dim);
+            padding-bottom: 15px;
+            margin-top: 60px;
+        }
+        
+        h3 {
+            color: var(--border-gold);
+            font-size: 1.5rem;
+            margin-top: 40px;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+        }
+        
+        h3::before {
+            content: "◆";
+            margin-right: 10px;
+            font-size: 0.8em;
+            color: var(--accent-rare);
+        }
+
+        p {
+            line-height: 1.8;
+            margin-bottom: 20px;
+            color: #ccc;
+        }
+
+        /* --- CUSTOM RPG COMPONENTS --- */
+        
+        /* 1. The Scroll/Paper Box */
+        .lore-box {
+            background: #1a1817;
+            border: 1px solid var(--border-dim);
+            padding: 25px;
+            border-radius: 4px;
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.8);
+            margin: 30px 0;
+        }
+
+        /* 2. Spell/Mnemonic Box */
+        .spell-card {
+            background: linear-gradient(135deg, rgba(163, 53, 238, 0.1), transparent);
+            border: 1px solid var(--accent-epic);
+            border-left-width: 5px;
+            padding: 20px;
+            margin: 30px 0;
+            border-radius: 0 5px 5px 0;
+        }
+        .spell-title {
+            color: var(--accent-epic);
+            font-weight: bold;
+            text-transform: uppercase;
+            display: block;
+            margin-bottom: 10px;
+            letter-spacing: 1px;
+        }
+
+        /* 3. The Loot Table */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background-color: #0f0f0f;
+            border: 1px solid var(--border-dim);
+            margin: 30px 0;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.5);
+        }
+        th {
+            background-color: #241e19;
+            color: var(--text-header);
+            padding: 15px;
+            text-align: left;
+            border-bottom: 2px solid var(--border-gold);
+            text-transform: uppercase;
+            font-size: 0.9rem;
+        }
+        td {
+            padding: 15px;
+            border-bottom: 1px solid #333;
+            vertical-align: top;
+        }
+        tr:hover td {
+            background-color: rgba(255, 255, 255, 0.03);
+        }
+
+        /* 4. Code Runes */
+        .code-rune {
+            background-color: var(--code-bg);
+            border: 1px solid #333;
+            border-radius: 5px;
+            padding: 20px;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 0.9rem;
+            color: #d4d4d4;
+            overflow-x: auto;
+            margin: 20px 0;
+            position: relative;
+        }
+        .code-rune::before {
+            content: "C# RUNE";
+            position: absolute;
+            top: 0;
+            right: 0;
+            background: #333;
+            color: #fff;
+            font-size: 0.7rem;
+            padding: 2px 8px;
+            border-bottom-left-radius: 5px;
+        }
+        .kw { color: #569cd6; } /* Keyword */
+        .ty { color: #4ec9b0; } /* Type */
+        .fn { color: #dcdcaa; } /* Function */
+        .str { color: #ce9178; } /* String */
+        .com { color: #6a9955; } /* Comment */
+
+        /* 5. Image Slot */
+        .img-slot {
+            background: #0a0a0a;
+            border: 1px solid var(--border-dim);
+            padding: 10px;
+            text-align: center;
+            margin: 30px 0;
+            transition: 0.3s;
+        }
+        .img-slot:hover {
+            border-color: var(--border-gold);
+        }
+        .img-slot img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 2px;
+            box-shadow: 0 0 15px rgba(0,0,0,0.5);
+            display: block;
+            margin: 0 auto;
+        }
+        .img-meta {
+            display: block;
+            margin-top: 10px;
+            font-size: 0.8rem;
+            color: var(--accent-rare);
+            font-family: monospace;
+            font-style: italic;
+        }
+
+        /* List Styling */
+        ul.stats-list {
+            list-style: none;
+            padding: 0;
+        }
+        ul.stats-list li {
+            padding: 8px 0;
+            padding-left: 25px;
+            position: relative;
+        }
+        ul.stats-list li::before {
+            content: "⚔";
+            position: absolute;
+            left: 0;
+            color: var(--border-gold);
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="logo-area">BITM 3133</div>
+
+    <header>
+        <h1>Lecture 10: Advanced Animation</h1>
+    </header>
+
+    <aside>
+        <div class="nav-category">Core Concepts</div>
+        <nav>
+            <a href="#intro" class="active">The Soul of Motion</a>
+            <a href="#rigging">Character Rigging</a>
+            <a href="#mocap">Motion Capture</a>
+        </nav>
+
+        <div class="nav-category">Techniques</div>
+        <nav>
+            <a href="#physics">Physics-Based</a>
+            <a href="#procedural">Procedural</a>
+            <a href="#blending">Animation Blending</a>
+            <a href="#facial">Facial Animation</a>
+        </nav>
+
+        <div class="nav-category">Future Sight</div>
+        <nav>
+            <a href="#trends">Future Trends</a>
+            <a href="#summary">Compendium Summary</a>
+        </nav>
+    </aside>
+
+    <main>
+        <div class="content-wrapper">
+
+            <section id="intro">
+                <h2>The Soul of Motion</h2>
+                <div class="lore-box">
+                    <strong>Definition:</strong> Advanced animation uses techniques like motion capture, procedural methods, and physics to create realistic and dynamic movements.
+                </div>
+                <p><strong>Why We Cast This Spell (Importance):</strong></p>
+                <ul class="stats-list">
+                    <li><strong>Realism:</strong> Brings characters and environments to life.</li>
+                    <li><strong>Gameplay:</strong> Enhances interactions and smooth transitions.</li>
+                    <li><strong>Immersion:</strong> Helps players connect emotionally with the game world.</li>
+                </ul>
+            </section>
+
+            <section id="rigging">
+                <h2>Character Rigging (The Inner Framework)</h2>
+                <p>Rigging is the process of creating a skeletal structure for 3D models, enabling realistic movement. A rig acts as the "bones" controlling interaction.</p>
+
+                <div class="img-slot">
+                    <img src="character_rigging_skeleton.jpg" alt="Character Rigging Skeleton">
+                    <span class="img-meta"></span>
+                </div>
+
+                <h3><span class="kw">Key Rigging Techniques</span></h3>
+                <table>
+                    <tr>
+                        <th>Technique</th>
+                        <th>Description</th>
+                        <th>Application</th>
+                    </tr>
+                    <tr>
+                        <td><strong>Forward Kinematics (FK)</strong></td>
+                        <td>Animating by manually rotating each joint.</td>
+                        <td>Precise control for simple movements, such as a waving hand.</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Inverse Kinematics (IK)</strong></td>
+                        <td>Automates joint movement by positioning the end effector (e.g., hand or foot).</td>
+                        <td>Realistic tasks like feet on uneven ground or holding an object.</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Control Rigs</strong></td>
+                        <td>Provides intuitive tools like sliders or handles for animators to easily manipulate the rig.</td>
+                        <td>Simplifies complex movements, such as animating a robotic arm.</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Skin Weighting</strong></td>
+                        <td>Determines how much influence each bone has on the character's mesh for smooth deformation.</td>
+                        <td>Ensures natural bending at joints, like elbows or knees.</td>
+                    </tr>
+                </table>
+            </section>
+
+            <section id="mocap">
+                <h2>Motion Capture (Soul Binding)</h2>
+                <div class="lore-box">
+                    <strong>Definition:</strong> Motion capture (MoCap) is a technique that records real-world movements and applies them to digital characters or objects in games.
+                </div>
+                
+                <div class="img-slot">
+                    <img src="motion_capture_actor.jpg" alt="Motion Capture Suit Actor">
+                    <span class="img-meta"></span>
+                </div>
+
+                <h3>Types of MoCap</h3>
+                <ul class="stats-list">
+                    <li><strong>Body MoCap:</strong> Captures full-body movements for characters.</li>
+                    <li><strong>Facial MoCap:</strong> Records detailed facial expressions for realism in dialogues.</li>
+                    <li><strong>Hand MoCap:</strong> Focuses on intricate finger and hand movements for interactions.</li>
+                </ul>
+
+            </section>
+
+            <section id="physics">
+                <h2>Physics-Based Animation</h2>
+                <p>Animation that relies on physics simulations to create realistic movements and interactions (e.g., ragdoll effects, collisions, cloth/hair).</p>
+
+                <h3>Pros & Cons</h3>
+                <ul class="stats-list">
+                    <li><strong>Advantage (Realism):</strong> Creates lifelike movements and interactions.</li>
+                    <li><strong>Advantage (Dynamic):</strong> Reacts naturally to forces like gravity or collisions.</li>
+                    <li><strong>Disadvantage (Unpredictable):</strong> Can produce unpredictable or unrealistic results.</li>
+                    <li><strong>Disadvantage (Performance):</strong> Requires high computational resources.</li>
+                </ul>
+            </section>
+
+            <section id="procedural">
+                <h2>Procedural Animation (Algorithmic Life)</h2>
+                <div class="lore-box">
+                    <strong>Definition:</strong> Generated in real-time based on algorithms, inputs, or environmental factors. Unlike pre-made animations, it adapts dynamically.
+                </div>
+
+                <div class="img-slot">
+                    <img src="procedural_creature_walk.jpg" alt="Procedural Creature Walking">
+                    <span class="img-meta"></span>
+                </div>
+
+                <h3>Examples</h3>
+                <ul class="stats-list">
+                    <li><strong>Foot Placement:</strong> Adjusts character's feet to uneven terrain in real time.</li>
+                    <li><strong>Dynamic Walking:</strong> Characters adjust stride based on speed or direction.</li>
+                    <li><strong>Rope/Chain Movement:</strong> Simulates natural swinging or tension changes.</li>
+                </ul>
+            </section>
+
+            <section id="blending">
+                <h2>Animation Blending (Fluid Arts)</h2>
+                <p>A process that combines multiple animations to create smooth transitions between actions.</p>
+
+                <div class="img-slot">
+                    <img src="animation_blending_attack.jpg" alt="Animation Blending Example">
+                    <span class="img-meta">Seamlessly mixing actions like running and attacking</span>
+                </div>
+
+                <h3>Techniques</h3>
+                <div class="code-rune">
+// BLEND TREE LOGIC
+void Update() {
+    // 1. Blend Trees: Smooth transitions based on parameters
+    float speed = rb.velocity.magnitude;
+    animator.SetFloat("Speed", speed); 
+
+    // 2. Layered Blending: Upper body (Aim) + Lower body (Run)
+    animator.SetLayerWeight(1, 1.0f); 
+}
+                </div>
+                <ul class="stats-list">
+                    <li><strong>Blend Trees:</strong> Manages transitions based on parameters like speed or direction.</li>
+                    <li><strong>Crossfading:</strong> Gradual transition between animations over time.</li>
+                    <li><strong>Layered Blending:</strong> Combines multiple animations for different body parts (e.g., running while aiming).</li>
+                    <li><strong>Additive Blending:</strong> Adds extra movements on top of base animations (e.g., breathing while walking).</li>
+                </ul>
+            </section>
+
+            <section id="facial">
+                <h2>Facial Animation (The Mask of Emotion)</h2>
+                <p>Animation that focuses on creating lifelike facial expressions and movements (lips, eyes, brows).</p>
+
+                <div class="img-slot">
+                    <img src="facial_animation_digital.jpg" alt="Digital Facial Animation">
+                    <span class="img-meta">High-fidelity facial capture</span>
+                </div>
+
+                <h3>Methods</h3>
+                <ul class="stats-list">
+                    <li><strong>Blend Shapes:</strong> Deforms the facial mesh to create specific expressions (smile, frown).</li>
+                    <li><strong>Bone-Based:</strong> Uses a rigged skeleton to control movements of facial parts (jaw, eyelid).</li>
+                    <li><strong>Facial MoCap:</strong> Records actor expressions and maps them to digital characters.</li>
+                    <li><strong>Procedural:</strong> Generates real-time expressions based on player actions or AI.</li>
+                </ul>
+            </section>
+
+            <section id="trends">
+                <h2>Future Prophecies (Trends)</h2>
+                <ul class="stats-list">
+                    <li><strong>AI-Driven Animation:</strong> AI is transforming animation by automating complex processes like MoCap and procedural generation.</li>
+                    <li><strong>Real-Time Animation:</strong> Advances in hardware enable real-time rendering for immersive gameplay and VR.</li>
+                    <li><strong>Enhanced Motion Capture:</strong> Portable and affordable MoCap (smartphone-based) is making it accessible for indie developers.</li>
+                    <li><strong>Procedural in Open Worlds:</strong> Driving innovation for adaptive animations in large, dynamic environments.</li>
+                </ul>
+            </section>
+
+            <section id="summary">
+                <h2>Compendium Summary</h2>
+                <div class="lore-box">
+                    <ul class="stats-list">
+                        <li><strong>Rigging:</strong> The foundation for lifelike movement.</li>
+                        <li><strong>MoCap:</strong> Efficient translation of real-world action.</li>
+                        <li><strong>Physics:</strong> Adds dynamic, reactive realism.</li>
+                        <li><strong>Blending:</strong> Ensures smooth transitions.</li>
+                        <li><strong>Facial:</strong> Brings emotional depth.</li>
+                    </ul>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <script>
+        // Simple active link highlighter
+        const sections = document.querySelectorAll('section');
+        const navLi = document.querySelectorAll('aside nav a');
+
+        document.querySelector('main').addEventListener('scroll', () => {
+            let current = '';
+            sections.forEach(section => {
+                const sectionTop = section.offsetTop;
+                if (document.querySelector('main').scrollTop >= (sectionTop - 150)) {
+                    current = section.getAttribute('id');
+                }
+            });
+            navLi.forEach(a => {
+                a.classList.remove('active');
+                if (a.getAttribute('href') === '#' + current) {
+                    a.classList.add('active');
+                }
+            });
+        });
+    </script>
+</body>
+</html>

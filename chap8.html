@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chapter 8: The AI Grimoire</title>
+    <style>
+        /* --- RPG THEME CORE VARIABLES --- */
+        :root {
+            --bg-dark: #050505;
+            --bg-panel: #110f0e;
+            --sidebar-bg: #0a0807;
+            --text-primary: #cbbca0;
+            --text-header: #f8b700;
+            --text-highlight: #ffdd57;
+            --border-gold: #c79c6e;
+            --border-dim: #4a3e32;
+            --accent-rare: #0070dd;
+            --accent-epic: #a335ee;
+            --accent-legendary: #ff8000;
+            --code-bg: #1e1e1e;
+        }
+
+        /* --- LAYOUT & SCROLLING --- */
+        * { box-sizing: border-box; }
+        
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg-dark);
+            color: var(--text-primary);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            height: 100vh;
+            display: grid;
+            grid-template-columns: 300px 1fr; /* Sidebar | Content */
+            grid-template-rows: 80px 1fr;     /* Header | Main */
+            grid-template-areas: 
+                "logo header"
+                "sidebar content";
+            overflow: hidden;
+        }
+
+        /* --- HEADER AREA --- */
+        header {
+            grid-area: header;
+            background: linear-gradient(to bottom, #1a1510, #050505);
+            border-bottom: 2px solid var(--border-gold);
+            display: flex;
+            align-items: center;
+            padding: 0 40px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.8);
+            z-index: 10;
+        }
+        
+        h1 {
+            font-family: 'Cinzel', serif; /* If available, else serif */
+            color: var(--text-header);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-size: 1.8rem;
+            margin: 0;
+            text-shadow: 0 0 10px rgba(248, 183, 0, 0.4);
+        }
+
+        .logo-area {
+            grid-area: logo;
+            background-color: var(--sidebar-bg);
+            border-bottom: 2px solid var(--border-gold);
+            border-right: 2px solid var(--border-dim);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: var(--border-gold);
+            font-size: 1.2rem;
+            letter-spacing: 3px;
+        }
+
+        /* --- SIDEBAR NAVIGATION (<ASIDE>) --- */
+        aside {
+            grid-area: sidebar;
+            background-color: var(--sidebar-bg);
+            border-right: 2px solid var(--border-dim);
+            overflow-y: auto;
+            padding: 20px 0;
+        }
+
+        aside .nav-category {
+            padding: 15px 25px 5px 25px;
+            color: var(--text-highlight);
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            opacity: 0.7;
+            margin-top: 10px;
+        }
+
+        aside nav a {
+            display: block;
+            padding: 12px 25px;
+            color: #999;
+            text-decoration: none;
+            transition: all 0.2s ease;
+            border-left: 3px solid transparent;
+            font-size: 0.95rem;
+        }
+
+        aside nav a:hover {
+            background: linear-gradient(90deg, rgba(199, 156, 110, 0.1), transparent);
+            color: var(--text-primary);
+            border-left-color: var(--border-gold);
+            padding-left: 30px; /* Slide effect */
+        }
+
+        aside nav a.active {
+            color: var(--text-header);
+            background: linear-gradient(90deg, rgba(248, 183, 0, 0.1), transparent);
+            border-left-color: var(--text-header);
+            font-weight: bold;
+        }
+
+        /* --- MAIN CONTENT SCROLL AREA --- */
+        main {
+            grid-area: content;
+            padding: 0;
+            overflow-y: auto;
+            scroll-behavior: smooth;
+            background-image: url('https://www.transparenttextures.com/patterns/black-scales.png');
+        }
+
+        .content-wrapper {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 60px;
+        }
+
+        /* --- TYPOGRAPHY & ELEMENTS --- */
+        h2 {
+            font-family: 'Georgia', serif;
+            color: #fff;
+            font-size: 2.2rem;
+            border-bottom: 1px solid var(--border-dim);
+            padding-bottom: 15px;
+            margin-top: 60px;
+        }
+        
+        h3 {
+            color: var(--border-gold);
+            font-size: 1.5rem;
+            margin-top: 40px;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+        }
+        
+        h3::before {
+            content: "◆";
+            margin-right: 10px;
+            font-size: 0.8em;
+            color: var(--accent-rare);
+        }
+
+        p {
+            line-height: 1.8;
+            margin-bottom: 20px;
+            color: #ccc;
+        }
+
+        /* --- CUSTOM RPG COMPONENTS --- */
+        
+        /* 1. The Scroll/Paper Box */
+        .lore-box {
+            background: #1a1817;
+            border: 1px solid var(--border-dim);
+            padding: 25px;
+            border-radius: 4px;
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.8);
+            margin: 30px 0;
+        }
+
+        /* 2. Spell/Mnemonic Box */
+        .spell-card {
+            background: linear-gradient(135deg, rgba(163, 53, 238, 0.1), transparent);
+            border: 1px solid var(--accent-epic);
+            border-left-width: 5px;
+            padding: 20px;
+            margin: 30px 0;
+            border-radius: 0 5px 5px 0;
+        }
+        .spell-title {
+            color: var(--accent-epic);
+            font-weight: bold;
+            text-transform: uppercase;
+            display: block;
+            margin-bottom: 10px;
+            letter-spacing: 1px;
+        }
+
+        /* 3. The Loot Table */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background-color: #0f0f0f;
+            border: 1px solid var(--border-dim);
+            margin: 30px 0;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.5);
+        }
+        th {
+            background-color: #241e19;
+            color: var(--text-header);
+            padding: 15px;
+            text-align: left;
+            border-bottom: 2px solid var(--border-gold);
+            text-transform: uppercase;
+            font-size: 0.9rem;
+        }
+        td {
+            padding: 15px;
+            border-bottom: 1px solid #333;
+            vertical-align: top;
+        }
+        tr:hover td {
+            background-color: rgba(255, 255, 255, 0.03);
+        }
+
+        /* 4. Code Runes */
+        .code-rune {
+            background-color: var(--code-bg);
+            border: 1px solid #333;
+            border-radius: 5px;
+            padding: 20px;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 0.9rem;
+            color: #d4d4d4;
+            overflow-x: auto;
+            margin: 20px 0;
+            position: relative;
+        }
+        .code-rune::before {
+            content: "C# SCRIPT";
+            position: absolute;
+            top: 0;
+            right: 0;
+            background: #333;
+            color: #fff;
+            font-size: 0.7rem;
+            padding: 2px 8px;
+            border-bottom-left-radius: 5px;
+        }
+        .kw { color: #569cd6; } /* Keyword */
+        .ty { color: #4ec9b0; } /* Type */
+        .fn { color: #dcdcaa; } /* Function */
+        .str { color: #ce9178; } /* String */
+        .com { color: #6a9955; } /* Comment */
+
+        /* 5. Image Slot */
+        .img-slot {
+            background: #0a0a0a;
+            border: 1px solid var(--border-dim);
+            padding: 10px;
+            text-align: center;
+            margin: 30px 0;
+            transition: 0.3s;
+        }
+        .img-slot:hover {
+            border-color: var(--border-gold);
+        }
+        .img-slot img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 2px;
+            box-shadow: 0 0 15px rgba(0,0,0,0.5);
+            display: block;
+            margin: 0 auto;
+        }
+        .img-meta {
+            display: block;
+            margin-top: 10px;
+            font-size: 0.8rem;
+            color: var(--accent-rare);
+            font-family: monospace;
+            font-style: italic;
+        }
+
+        /* List Styling */
+        ul.stats-list {
+            list-style: none;
+            padding: 0;
+        }
+        ul.stats-list li {
+            padding: 8px 0;
+            padding-left: 25px;
+            position: relative;
+        }
+        ul.stats-list li::before {
+            content: "⚔";
+            position: absolute;
+            left: 0;
+            color: var(--border-gold);
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="logo-area">BITM 3133</div>
+
+    <header>
+        <h1>Lecture 8: Character Development & AI</h1>
+    </header>
+
+    <aside>
+        <div class="nav-category">Core Concepts</div>
+        <nav>
+            <a href="#intro" class="active">Introduction</a>
+            <a href="#movement">Movement & AI</a>
+            <a href="#pathfinding">Pathfinding Basics</a>
+        </nav>
+
+        <div class="nav-category">Unity NavMesh</div>
+        <nav>
+            <a href="#navmesh-intro">What is NavMesh?</a>
+            <a href="#navmesh-components">Components (SAO)</a>
+            <a href="#navmesh-agent">Agent Properties</a>
+        </nav>
+
+        <div class="nav-category">AI Behaviors</div>
+        <nav>
+            <a href="#chasing">Fleeing & Chasing</a>
+            <a href="#behavior-trees">Behavior Trees</a>
+            <a href="#fsm">Finite State Machines</a>
+        </nav>
+
+        <div class="nav-category">Advanced Setup</div>
+        <nav>
+            <a href="#patrol">Patrol Routes</a>
+            <a href="#triggers">Trigger Zones</a>
+            <a href="#reaction">Reaction AI</a>
+            <a href="#difficulty">Balancing Difficulty</a>
+            <a href="#optimization">Optimization</a>
+        </nav>
+    </aside>
+
+    <main>
+        <div class="content-wrapper">
+
+            <section id="intro">
+                <h2>Introduction to Character AI</h2>
+                <div class="lore-box">
+                    <strong>Definition:</strong> Character AI enables non-playable characters (NPCs) to exhibit intelligent behavior, enhancing the game's realism and interactivity.
+                </div>
+                <p><strong>Purpose of Character AI:</strong></p>
+                <ul class="stats-list">
+                    <li>Provides a dynamic and responsive experience for players.</li>
+                    <li>Allows NPCs to navigate environments, interact with players, and adapt to in-game events.</li>
+                </ul>
+                <div class="img-slot">
+                    <img src="cutie_vs_creepy.jpg" alt="Cutie vs Creepy Screenshot">
+                    <span class="img-meta">Source: Lecture 8 - Slide 3</span>
+                </div>
+            </section>
+
+            <section id="movement">
+                <h2>Defining Character Movement</h2>
+                <table>
+                    <tr>
+                        <th>Control Type</th>
+                        <th>Description</th>
+                    </tr>
+                    <tr>
+                        <td><strong>Player-Controlled</strong></td>
+                        <td>The player directly controls the character's movements and actions through input, like keyboard or controller commands.</td>
+                    </tr>
+                    <tr>
+                        <td><strong>AI-Controlled</strong></td>
+                        <td>The game AI manages the character's behaviors, reacting to the player and environment autonomously.</td>
+                    </tr>
+                </table>
+                <p><strong>AI Behavior Examples:</strong></p>
+                <ul class="stats-list">
+                    <li><strong>Navigation:</strong> Moving around obstacles and finding paths.</li>
+                    <li><strong>Chasing:</strong> Following the player if detected.</li>
+                    <li><strong>Patrolling:</strong> Moving between set points, often on a loop, as part of a guard routine.</li>
+                </ul>
+            </section>
+
+            <section id="pathfinding">
+                <h2>Basics of Pathfinding</h2>
+                <p>Pathfinding allows AI to navigate the game world and find optimal routes to reach a target or avoid obstacles.</p>
+                
+                <h3><span class="kw">Popular Algorithms</span></h3>
+                <div class="lore-box">
+                    <ul class="stats-list">
+                        <li><strong>A* (A-Star) Algorithm:</strong> A common, efficient algorithm used to calculate the <em>shortest path</em> to a destination.</li>
+                        <li><strong>Dijkstra's Algorithm:</strong> Calculates the <em>least-cost path</em> and is useful for more complex terrains.</li>
+                    </ul>
+                </div>
+            </section>
+
+            <section id="navmesh-intro">
+                <h2>Introduction to Unity NavMesh</h2>
+                <div class="lore-box">
+                    <strong>Definition:</strong> NavMesh (Navigation Mesh) is Unity's built-in tool for pathfinding and navigation.
+                </div>
+                <p>It allows AI-controlled characters to navigate complex environments by marking walkable and non-walkable surfaces.</p>
+                <div class="spell-card">
+                    <span class="spell-title">Benefits</span>
+                    1. Simplifies navigation by providing predefined paths.<br>
+                    2. Helps AI avoid obstacles and reach targets efficiently.<br>
+                    3. Supports dynamic recalculations, enabling AI to adjust paths in real-time.
+                </div>
+            </section>
+
+            <section id="navmesh-components">
+                <h2>Key Components (The "SAO" Technique)</h2>
+                <p>To set up AI in Unity, you need to master these three components. Remember <strong>SAO</strong>.</p>
+                
+                <div class="img-slot">
+                    <img src="navmesh_inspector.jpg" alt="Unity Inspector NavMesh">
+                    <span class="img-meta">Source: Lecture 8 - Slide 10</span>
+                </div>
+
+                <table>
+                    <tr>
+                        <th>Component</th>
+                        <th>Description</th>
+                        <th>Function</th>
+                    </tr>
+                    <tr>
+                        <td><strong><span style="color:var(--accent-epic)">S</span>urface</strong><br>(NavMesh Surface)</td>
+                        <td>Defines walkable areas in the game environment.</td>
+                        <td>Allows AI characters to navigate specific areas by marking surfaces as walkable or non-walkable.</td>
+                    </tr>
+                    <tr>
+                        <td><strong><span style="color:var(--accent-epic)">A</span>gent</strong><br>(NavMesh Agent)</td>
+                        <td>A component added to AI characters to control movement and pathfinding on the NavMesh.</td>
+                        <td>Enables AI characters to move toward targets, with properties like speed, acceleration, and stopping distance.</td>
+                    </tr>
+                    <tr>
+                        <td><strong><span style="color:var(--accent-epic)">O</span>bstacle</strong><br>(NavMesh Obstacle)</td>
+                        <td>Represents objects that AI should avoid, such as walls, barriers, or dynamic obstacles.</td>
+                        <td>Allows AI to detect and navigate around obstacles, adjusting paths dynamically as obstacles move.</td>
+                    </tr>
+                </table>
+            </section>
+
+            <section id="physics">
+                <h3>Physics Basics (Rigidbody)</h3>
+                <p>Before advanced AI, remember standard physics components:</p>
+                <ul class="stats-list">
+                    <li><strong>Gravity:</strong> Objects fall naturally due to gravity.</li>
+                    <li><strong>Force:</strong> Apply forces to objects to simulate real-world physics.</li>
+                    <li><strong>Mass:</strong> Determines how heavy an object is and affects how it reacts to forces.</li>
+                </ul>
+                <div class="code-rune">
+<span class="ty">Rigidbody</span> rb;
+<span class="kw">void</span> <span class="fn">Start</span>() {
+    rb = <span class="fn">GetComponent</span><<span class="ty">Rigidbody</span>>();
+}
+<span class="kw">void</span> <span class="fn">Update</span>() {
+    <span class="kw">if</span> (<span class="ty">Input</span>.<span class="fn">GetKeyDown</span>(<span class="ty">KeyCode</span>.Space)) {
+        rb.<span class="fn">AddForce</span>(<span class="ty">Vector3</span>.up * jumpForce, <span class="ty">ForceMode</span>.Impulse);
+    }
+} <span class="com">// Slide 11</span>
+                </div>
+            </section>
+
+            <section id="navmesh-agent">
+                <h2>NavMesh Agent Properties</h2>
+                <p>These settings in the Inspector change the "feel" of your AI.</p>
+                
+                <table>
+                    <tr>
+                        <th>Property</th>
+                        <th>Description</th>
+                        <th>Function</th>
+                    </tr>
+                    <tr>
+                        <td><strong>Acceleration</strong></td>
+                        <td>Determines how quickly the AI reaches its maximum speed.</td>
+                        <td>Higher values make the AI reach full speed faster, useful for chasing behaviors.</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Speed</strong></td>
+                        <td>Controls how fast the AI character moves across the NavMesh.</td>
+                        <td>Adjust to set the overall movement pace of the AI.</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Stopping Distance</strong></td>
+                        <td>Defines how close the AI gets to the target before stopping.</td>
+                        <td>Set to prevent AI from colliding with the target or to maintain a specific distance.</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Angular Speed</strong></td>
+                        <td>Controls how quickly the AI can turn or change direction.</td>
+                        <td>Higher values enable quicker turns, ideal for responsive AI behavior.</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Auto Braking</strong></td>
+                        <td>Enables smooth stopping by gradually slowing down as the AI nears the target.</td>
+                        <td>Ideal for creating smooth, realistic movement stops without sudden halts.</td>
+                    </tr>
+                </table>
+            </section>
+
+            <section id="chasing">
+                <h2>AI Behavior: Fleeing & Chasing</h2>
+                
+                <h3>1. Fleeing Behaviour</h3>
+                <p><strong>Purpose:</strong> Enables AI to flee from the player or other scenario.</p>
+                <div class="code-rune">
+<span class="kw">void</span> <span class="fn">Update</span>() {
+    <span class="kw">if</span> (<span class="ty">Vector3</span>.<span class="fn">Distance</span>(transform.position, player.position) < fleeRange) {
+        <span class="ty">Vector3</span> fleeDirection = transform.position - player.position;
+        agent.<span class="fn">SetDestination</span>(transform.position + fleeDirection);
+    }
+}
+                </div>
+
+                <h3>2. Chasing Behaviour</h3>
+                <p><strong>Purpose:</strong> Enables AI to pursue the player or another target.</p>
+                <div class="code-rune">
+<span class="kw">public class</span> <span class="ty">ChaseAI</span> : <span class="ty">MonoBehaviour</span> {
+    <span class="kw">public</span> <span class="ty">Transform</span> player;
+    <span class="kw">public</span> <span class="ty">float</span> chaseRange = 10f;
+    <span class="kw">private</span> <span class="ty">NavMeshAgent</span> agent;
+
+    <span class="kw">void</span> <span class="fn">Update</span>() {
+        <span class="kw">if</span> (<span class="ty">Vector3</span>.<span class="fn">Distance</span>(transform.position, player.position) < chaseRange) {
+            agent.<span class="fn">SetDestination</span>(player.position);
+        }
+    }
+} <span class="com">// Slide 14</span>
+                </div>
+            </section>
+
+            <section id="behavior-trees">
+                <h2>Behavior Trees</h2>
+                <div class="lore-box">
+                    <strong>Definition:</strong> Behavior Trees are a hierarchical system used for managing complex AI behavior in a structured way. They break down AI decisions and actions into nodes, allowing for a mix of conditions and actions.
+                </div>
+                
+                <div class="img-slot">
+                    <img src="behavior_tree_diagram.jpg" alt="Behavior Tree Structure Diagram">
+                    <span class="img-meta">Source: Lecture 8 - Slide 15</span>
+                </div>
+
+                <h3>Node Types</h3>
+                <ul class="stats-list">
+                    <li><strong>Selector Node:</strong> Chooses from multiple actions and runs the first one that succeeds.</li>
+                    <li><strong>Sequence Node:</strong> Executes a list of actions in order, stopping if any action fails.</li>
+                    <li><strong>Action Node:</strong> Represents specific tasks or actions, such as moving to a location or attacking.</li>
+                    <li><strong>Decorator Node:</strong> Modifies behavior of other nodes by adding conditions like repeats or inversions.</li>
+                </ul>
+            </section>
+
+            <section id="fsm">
+                <h2>Finite State Machines (FSM)</h2>
+                <div class="lore-box">
+                    <strong>Definition:</strong> A model that manages an AI character's different states, such as Idle, Patrol, and Chase. Each state has specific behaviors and transitions, allowing the AI to switch smoothly between actions.
+                </div>
+
+                <h3>How FSM Works</h3>
+                <ul>
+                    <li><strong>States:</strong> Define distinct actions (e.g., Patrol, Chase).</li>
+                    <li><strong>Transitions:</strong> Conditions that trigger a switch between states (e.g., player detected).</li>
+                </ul>
+
+                <h3>FSM Implementation</h3>
+                <div class="code-rune">
+<span class="kw">public enum</span> <span class="ty">AIState</span> { Idle, Patrol, Chase }
+<span class="kw">public</span> <span class="ty">AIState</span> currentState = <span class="ty">AIState</span>.Idle;
+
+<span class="kw">void</span> <span class="fn">Update</span>() {
+    <span class="kw">switch</span>(currentState) {
+        <span class="kw">case</span> <span class="ty">AIState</span>.Idle:
+            <span class="fn">LookForPlayer</span>(); 
+            <span class="kw">break</span>;
+        
+        <span class="kw">case</span> <span class="ty">AIState</span>.Patrol:
+            <span class="fn">PatrolRoute</span>();
+            <span class="kw">break</span>;
+            
+        <span class="kw">case</span> <span class="ty">AIState</span>.Chase:
+            <span class="fn">ChasePlayer</span>();
+            <span class="kw">break</span>;
+    }
+} <span class="com">// Slide 28</span>
+                </div>
+            </section>
+
+            <section id="patrol">
+                <h2>Creating Patrol Routes</h2>
+                <p><strong>Goal:</strong> To make an AI character move toward a target, such as the player, while navigating obstacles.</p>
+                <div class="spell-card">
+                    <span class="spell-title">The Modulo Trick</span>
+                    To make the array loop back to 0, use: 
+                    <code>(current + 1) % length</code>
+                </div>
+
+                <div class="code-rune">
+<span class="kw">public</span> <span class="ty">Transform</span>[] waypoints;
+<span class="kw">private</span> <span class="ty">int</span> currentWaypoint = 0;
+
+<span class="kw">void</span> <span class="fn">Update</span>() {
+    agent.<span class="fn">SetDestination</span>(waypoints[currentWaypoint].position);
+
+    <span class="kw">if</span> (agent.remainingDistance < 0.5f) {
+        currentWaypoint = (currentWaypoint + 1) % waypoints.Length;
+        agent.<span class="fn">SetDestination</span>(waypoints[currentWaypoint].position);
+    }
+} <span class="com">// Slide 24</span>
+                </div>
+            </section>
+
+            <section id="triggers">
+                <h2>Trigger Zones</h2>
+                <div class="lore-box">
+                    <strong>Definition:</strong> Trigger Zones are invisible areas in the game environment that detect when a character enters or exits, triggering a state change in AI behavior.
+                </div>
+                <div class="code-rune">
+<span class="kw">void</span> <span class="fn">OnTriggerEnter</span>(<span class="ty">Collider</span> other) {
+    <span class="kw">if</span> (other.<span class="fn">CompareTag</span>(<span class="str">"Player"</span>)) {
+        <span class="com">// Change AI state, e.g., from Patrol to Chase</span>
+        currentState = <span class="ty">AIState</span>.Chase;
+    }
+} <span class="com">// Slide 25</span>
+                </div>
+            </section>
+
+            <section id="reaction">
+                <h2>Reaction-Based AI</h2>
+                <div class="lore-box">
+                    <strong>Definition:</strong> AI that responds to player actions or environmental changes in real time, creating an immersive experience.
+                </div>
+                <ul class="stats-list">
+                    <li><strong>Alert:</strong> AI becomes aware of the player's presence (e.g., looking in the player's direction).</li>
+                    <li><strong>Attack:</strong> AI engages the player upon detection within a specific range.</li>
+                    <li><strong>Retreat:</strong> AI moves away if it senses danger or low health.</li>
+                </ul>
+            </section>
+
+            <section id="difficulty">
+                
+                <h3>Adjusting Difficulty with AI Parameters:</h3>
+                <ul class="stats-list">
+                    <li><strong>Speed and Acceleration:</strong> Control how fast AI can move and react. Higher speed and quick acceleration create a challenging chase for the player.</li>
+                    <li><strong>Detection Range:</strong> Modify the distance at which AI can detect the player. Shorter ranges make AI less aggressive, while longer ranges increase difficulty.</li>
+                </ul>
+                
+                <h3>Response Time:</h3>
+                <ul class="stats-list">
+                    <li><strong>Reaction Delay:</strong> Introduce a slight delay in AI response to create a more forgiving or challenging experience.</li>
+                    <li><strong>Advanced Prediction:</strong> Adjust AI to anticipate player actions for higher difficulty, such as predicting player movements.</li>
+                </ul>
+
+            </section>
+
+            <section id="optimization">
+                <h2>Optimizing AI Performance</h2>
+                <div class="lore-box">
+                    <strong>Challenges:</strong> AI processes can be demanding, especially with multiple agents or complex behaviors. Optimization is crucial to maintain smooth gameplay without performance drops.
+                </div>
+                <h3>Optimization Techniques:</h3>
+                <ul class="stats-list">
+                    <li><strong>Limit Active AI Agents:</strong> Only activate AI when close to the player or within relevant areas.</li>
+                    <li><strong>Simplify Collision Checks:</strong> Reduce collision checks or use simpler colliders where possible to save resources.</li>
+                    <li><strong>Adjust Update Frequency:</strong> Run non-critical AI calculations less frequently (e.g., every few frames instead of every frame).</li>
+                </ul>
+                <h3>Unity-Specific Tips:</h3>
+                <ul class="stats-list">
+                    <li><strong>Culling:</strong> Disable or hide off-screen AI characters to reduce unnecessary calculations.</li>
+                    <li><strong>LOD (Level of Detail):</strong> Use lower detail models and simpler behaviors for distant AI characters.</li>
+                </ul>
+            </section>
+
+            <section id="challenges">
+                <h2>Common AI Challenges & Solutions</h2>
+                <table>
+                    <tr>
+                        <th>Challenge</th>
+                        <th>Solution</th>
+                    </tr>
+                    <tr>
+                        <td><strong>Pathfinding Around Obstacles</strong><br>AI may struggle to navigate around complex obstacles, getting stuck or taking inefficient routes.</td>
+                        <td>Use Unity's NavMesh Obstacle component to mark impassable areas and refine pathfinding settings.</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Smooth State Transitions</strong><br>AI may abruptly change behaviors, leading to unnatural movement or reactions.</td>
+                        <td>Implement transition delays or intermediate states to create more fluid changes in AI behavior.</td>
+                    </tr>
+                    <tr>
+                        <td><strong>AI Awareness and Detection Accuracy</strong><br>AI might not detect the player accurately, leading to inconsistent reactions.</td>
+                        <td>Adjust detection range and accuracy settings, and use Gizmos to visualize and refine detection areas.</td>
+                    </tr>
+                </table>
+            </section>
+
+        </div>
+    </main>
+
+    <script>
+        // Simple active link highlighter
+        const sections = document.querySelectorAll('section');
+        const navLi = document.querySelectorAll('aside nav a');
+
+        document.querySelector('main').addEventListener('scroll', () => {
+            let current = '';
+            sections.forEach(section => {
+                const sectionTop = section.offsetTop;
+                if (document.querySelector('main').scrollTop >= (sectionTop - 150)) {
+                    current = section.getAttribute('id');
+                }
+            });
+            navLi.forEach(a => {
+                a.classList.remove('active');
+                if (a.getAttribute('href') === '#' + current) {
+                    a.classList.add('active');
+                }
+            });
+        });
+    </script>
+</body>
+</html>

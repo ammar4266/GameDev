@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chapter 13: The Indie Revolution</title>
+    <style>
+        /* --- RPG THEME CORE VARIABLES --- */
+        :root {
+            --bg-dark: #050505;
+            --bg-panel: #110f0e;
+            --sidebar-bg: #0a0807;
+            --text-primary: #cbbca0;
+            --text-header: #f8b700;
+            --text-highlight: #ffdd57;
+            --border-gold: #c79c6e;
+            --border-dim: #4a3e32;
+            --accent-rare: #0070dd;
+            --accent-epic: #a335ee;
+            --accent-legendary: #ff8000;
+            --code-bg: #1e1e1e;
+        }
+
+        /* --- LAYOUT & SCROLLING --- */
+        * { box-sizing: border-box; }
+        
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg-dark);
+            color: var(--text-primary);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            height: 100vh;
+            display: grid;
+            grid-template-columns: 300px 1fr; /* Sidebar | Content */
+            grid-template-rows: 80px 1fr;     /* Header | Main */
+            grid-template-areas: 
+                "logo header"
+                "sidebar content";
+            overflow: hidden;
+        }
+
+        /* --- HEADER AREA --- */
+        header {
+            grid-area: header;
+            background: linear-gradient(to bottom, #1a1510, #050505);
+            border-bottom: 2px solid var(--border-gold);
+            display: flex;
+            align-items: center;
+            padding: 0 40px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.8);
+            z-index: 10;
+        }
+        
+        h1 {
+            font-family: 'Cinzel', serif; /* If available, else serif */
+            color: var(--text-header);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-size: 1.8rem;
+            margin: 0;
+            text-shadow: 0 0 10px rgba(248, 183, 0, 0.4);
+        }
+
+        .logo-area {
+            grid-area: logo;
+            background-color: var(--sidebar-bg);
+            border-bottom: 2px solid var(--border-gold);
+            border-right: 2px solid var(--border-dim);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: var(--border-gold);
+            font-size: 1.2rem;
+            letter-spacing: 3px;
+        }
+
+        /* --- SIDEBAR NAVIGATION (<ASIDE>) --- */
+        aside {
+            grid-area: sidebar;
+            background-color: var(--sidebar-bg);
+            border-right: 2px solid var(--border-dim);
+            overflow-y: auto;
+            padding: 20px 0;
+        }
+
+        aside .nav-category {
+            padding: 15px 25px 5px 25px;
+            color: var(--text-highlight);
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            opacity: 0.7;
+            margin-top: 10px;
+        }
+
+        aside nav a {
+            display: block;
+            padding: 12px 25px;
+            color: #999;
+            text-decoration: none;
+            transition: all 0.2s ease;
+            border-left: 3px solid transparent;
+            font-size: 0.95rem;
+        }
+
+        aside nav a:hover {
+            background: linear-gradient(90deg, rgba(199, 156, 110, 0.1), transparent);
+            color: var(--text-primary);
+            border-left-color: var(--border-gold);
+            padding-left: 30px; /* Slide effect */
+        }
+
+        aside nav a.active {
+            color: var(--text-header);
+            background: linear-gradient(90deg, rgba(248, 183, 0, 0.1), transparent);
+            border-left-color: var(--text-header);
+            font-weight: bold;
+        }
+
+        /* --- MAIN CONTENT SCROLL AREA --- */
+        main {
+            grid-area: content;
+            padding: 0;
+            overflow-y: auto;
+            scroll-behavior: smooth;
+            background-image: url('https://www.transparenttextures.com/patterns/black-scales.png');
+        }
+
+        .content-wrapper {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 60px;
+        }
+
+        /* --- TYPOGRAPHY & ELEMENTS --- */
+        h2 {
+            font-family: 'Georgia', serif;
+            color: #fff;
+            font-size: 2.2rem;
+            border-bottom: 1px solid var(--border-dim);
+            padding-bottom: 15px;
+            margin-top: 60px;
+        }
+        
+        h3 {
+            color: var(--border-gold);
+            font-size: 1.5rem;
+            margin-top: 40px;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+        }
+        
+        h3::before {
+            content: "◆";
+            margin-right: 10px;
+            font-size: 0.8em;
+            color: var(--accent-rare);
+        }
+
+        p {
+            line-height: 1.8;
+            margin-bottom: 20px;
+            color: #ccc;
+        }
+
+        /* --- CUSTOM RPG COMPONENTS --- */
+        
+        /* 1. The Scroll/Paper Box */
+        .lore-box {
+            background: #1a1817;
+            border: 1px solid var(--border-dim);
+            padding: 25px;
+            border-radius: 4px;
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.8);
+            margin: 30px 0;
+        }
+
+        /* 2. Spell/Mnemonic Box */
+        .spell-card {
+            background: linear-gradient(135deg, rgba(163, 53, 238, 0.1), transparent);
+            border: 1px solid var(--accent-epic);
+            border-left-width: 5px;
+            padding: 20px;
+            margin: 30px 0;
+            border-radius: 0 5px 5px 0;
+        }
+        .spell-title {
+            color: var(--accent-epic);
+            font-weight: bold;
+            text-transform: uppercase;
+            display: block;
+            margin-bottom: 10px;
+            letter-spacing: 1px;
+        }
+
+        /* 3. The Loot Table */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background-color: #0f0f0f;
+            border: 1px solid var(--border-dim);
+            margin: 30px 0;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.5);
+        }
+        th {
+            background-color: #241e19;
+            color: var(--text-header);
+            padding: 15px;
+            text-align: left;
+            border-bottom: 2px solid var(--border-gold);
+            text-transform: uppercase;
+            font-size: 0.9rem;
+        }
+        td {
+            padding: 15px;
+            border-bottom: 1px solid #333;
+            vertical-align: top;
+        }
+        tr:hover td {
+            background-color: rgba(255, 255, 255, 0.03);
+        }
+
+        /* 4. Code Runes */
+        .code-rune {
+            background-color: var(--code-bg);
+            border: 1px solid #333;
+            border-radius: 5px;
+            padding: 20px;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 0.9rem;
+            color: #d4d4d4;
+            overflow-x: auto;
+            margin: 20px 0;
+            position: relative;
+        }
+        .code-rune::before {
+            content: "TOOLKIT";
+            position: absolute;
+            top: 0;
+            right: 0;
+            background: #333;
+            color: #fff;
+            font-size: 0.7rem;
+            padding: 2px 8px;
+            border-bottom-left-radius: 5px;
+        }
+        .kw { color: #569cd6; } /* Keyword */
+        .ty { color: #4ec9b0; } /* Type */
+        .fn { color: #dcdcaa; } /* Function */
+        .str { color: #ce9178; } /* String */
+        .com { color: #6a9955; } /* Comment */
+
+        /* 5. Image Slot */
+        .img-slot {
+            background: #0a0a0a;
+            border: 1px solid var(--border-dim);
+            padding: 10px;
+            text-align: center;
+            margin: 30px 0;
+            transition: 0.3s;
+        }
+        .img-slot:hover {
+            border-color: var(--border-gold);
+        }
+        .img-slot img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 2px;
+            box-shadow: 0 0 15px rgba(0,0,0,0.5);
+            display: block;
+            margin: 0 auto;
+        }
+        .img-meta {
+            display: block;
+            margin-top: 10px;
+            font-size: 0.8rem;
+            color: var(--accent-rare);
+            font-family: monospace;
+            font-style: italic;
+        }
+
+        /* List Styling */
+        ul.stats-list {
+            list-style: none;
+            padding: 0;
+        }
+        ul.stats-list li {
+            padding: 8px 0;
+            padding-left: 25px;
+            position: relative;
+        }
+        ul.stats-list li::before {
+            content: "⚔";
+            position: absolute;
+            left: 0;
+            color: var(--border-gold);
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="logo-area">BITM 3133</div>
+
+    <header>
+        <h1>Lecture 13: Indie Game Development</h1>
+    </header>
+
+    <aside>
+        <div class="nav-category">Core Concepts</div>
+        <nav>
+            <a href="#intro" class="active">The Revolution</a>
+            <a href="#traits">Characteristics</a>
+            <a href="#importance">Impact & Innovation</a>
+        </nav>
+
+        <div class="nav-category">The Quest</div>
+        <nav>
+            <a href="#challenges">Trials (Challenges)</a>
+            <a href="#strategies">Battle Strategies</a>
+            <a href="#small-team">Small Team Tactics</a>
+        </nav>
+
+        <div class="nav-category">The Armory</div>
+        <nav>
+            <a href="#tools">The Forge (Tools)</a>
+            <a href="#funding">Crowdfunding</a>
+            <a href="#marketing">The Town Crier (Marketing)</a>
+            <a href="#festivals">Gatherings (Festivals)</a>
+        </nav>
+    </aside>
+
+    <main>
+        <div class="content-wrapper">
+
+            <section id="intro">
+                <h2>The Revolution</h2>
+                <div class="lore-box">
+                    <strong>Definition:</strong> Indie games are games developed by small teams or individuals without major financial support or backing from large publishers.
+                </div>
+                <div class="img-slot">
+                    <img src="indie_game_collage.jpg" alt="Collage of Indie Games">
+                    <span class="img-meta">Diversity in Indie Gaming</span>
+                </div>
+                <p><strong>Why It Matters:</strong></p>
+                <ul class="stats-list">
+                    <li><strong>Innovation:</strong> Promotes creativity by exploring new genres and styles.</li>
+                    <li><strong>Diversity:</strong> Lower barriers allow diverse voices in the industry.</li>
+                    <li><strong>Experience:</strong> Provides unique player experiences compared to AAA titles.</li>
+                </ul>
+            </section>
+
+            <section id="traits">
+                <h2>Characteristics of Indie Games</h2>
+                <table>
+                    <tr>
+                        <th>Characteristic</th>
+                        <th>Description</th>
+                        <th>Example</th>
+                    </tr>
+                    <tr>
+                        <td><strong>Small Teams</strong></td>
+                        <td>Developed by solo creators or small groups.</td>
+                        <td>Undertale (Toby Fox)</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Limited Budget</strong></td>
+                        <td>Self-funded or crowdfunded without big backing.</td>
+                        <td>Hollow Knight</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Unique Gameplay</strong></td>
+                        <td>Focus on creative mechanics over polish.</td>
+                        <td>Celeste</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Distinct Art</strong></td>
+                        <td>Stylized visuals due to budget constraints.</td>
+                        <td>Limbo</td>
+                    </tr>
+                </table>
+            </section>
+
+            <section id="importance">
+                <h2>Impact & Innovation</h2>
+                <p>Indie games drive the industry forward by taking risks that large studios avoid.</p>
+                <ul class="stats-list">
+                    <li><strong>Driving Innovation:</strong> Exploring unique mechanics and art styles.</li>
+                    <li><strong>Diverse Voices:</strong> Contributions from underrepresented groups.</li>
+                    <li><strong>Shaping Trends:</strong> Introducing genres like roguelikes or social deduction (Among Us).</li>
+                </ul>
+            </section>
+
+            <section id="challenges">
+                <h2>Trials of the Developer</h2>
+                <div class="spell-card">
+                    <span class="spell-title">Common Challenges</span>
+                    1. <strong>Lack of Funding:</strong> Hard to afford tools and marketing.<br>
+                    2. <strong>Limited Resources:</strong> Small teams handle code, art, and sound alone.<br>
+                    3. <strong>Competition:</strong> Battling AAA titles for attention.<br>
+                    4. <strong>Time Constraints:</strong> Juggling development with full-time jobs.
+                </div>
+            </section>
+
+            <section id="strategies">
+                <h2>Battle Strategies</h2>
+                <table>
+                    <tr>
+                        <th>Challenge</th>
+                        <th>Strategy</th>
+                        <th>Example Tool</th>
+                    </tr>
+                    <tr>
+                        <td><strong>Lack of Funding</strong></td>
+                        <td>Use crowdfunding platforms.</td>
+                        <td>Kickstarter, IndieGoGo</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Limited Resources</strong></td>
+                        <td>Collaborate or outsource specific tasks.</td>
+                        <td>Freelancers</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Creativity Balance</strong></td>
+                        <td>Start simple and scale gradually.</td>
+                        <td>Prototypes</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Marketing</strong></td>
+                        <td>Engage community via social media.</td>
+                        <td>Discord, Twitter</td>
+                    </tr>
+                </table>
+            </section>
+
+            <section id="small-team">
+                <h2>Small Team Tactics</h2>
+                <p>How to survive with a skeleton crew.</p>
+                <ul class="stats-list">
+                    <li><strong>Focus on Feasibility:</strong> Keep the scope manageable.</li>
+                    <li><strong>Leverage Unique Ideas:</strong> Create standout features.</li>
+                    <li><strong>Reuse Resources:</strong> Use pre-built assets (Unity Asset Store).</li>
+                    <li><strong>Iterative Process:</strong> Build small prototypes, test, and refine.</li>
+                </ul>
+            </section>
+
+            <section id="tools">
+                <h2>The Forge (Tools)</h2>
+                <p>The weapons of choice for the indie developer.</p>
+                
+                <div class="img-slot">
+                    <img src="unity_godot_logos.jpg" alt="Game Engine Logos">
+                    <span class="img-meta">Unity, Unreal, Godot</span>
+                </div>
+
+                <div class="code-rune">
+<span class="com">// THE INDIE TOOLKIT</span>
+<span class="kw">class</span> <span class="ty">IndieDev</span> {
+    <span class="kw">string</span> engine = <span class="str">"Unity / Godot"</span>;
+    <span class="kw">string</span> art = <span class="str">"Blender / Aseprite"</span>;
+    <span class="kw">string</span> audio = <span class="str">"Audacity / FMOD"</span>;
+    <span class="kw">string</span> management = <span class="str">"Trello / GitHub"</span>;
+}
+                </div>
+            </section>
+
+            <section id="funding">
+                <h2>Crowdfunding</h2>
+                <div class="lore-box">
+                    <strong>Definition:</strong> Raising funds from a community by presenting your game concept online.
+                </div>
+                
+                <div class="img-slot">
+                    <img src="hollow_knight_kickstarter.jpg" alt="Hollow Knight Kickstarter">
+                    <span class="img-meta">Success Story: Hollow Knight</span>
+                </div>
+
+                <ul class="stats-list">
+                    <li><strong>Kickstarter:</strong> Known for major successes (Hollow Knight, Shovel Knight).</li>
+                    <li><strong>Patreon:</strong> Supports ongoing projects with subscriptions.</li>
+                    <li><strong>Benefits:</strong> Initial funding and early fanbase building.</li>
+                    <li><strong>Risks:</strong> Pressure to meet expectations and deliver promises.</li>
+                </ul>
+            </section>
+
+            <section id="marketing">
+                <h2>The Town Crier (Marketing)</h2>
+                <p>Even the best game needs players. Marketing on a budget is key.</p>
+                <div class="spell-card">
+                    <span class="spell-title">Strategies</span>
+                    1. <strong>Social Media:</strong> Twitter, TikTok, #IndieDev hashtags.<br>
+                    2. <strong>Dev Blogs:</strong> Share insights on Itch.io or Medium.<br>
+                    3. <strong>Demos:</strong> Release playable teasers.<br>
+                    4. <strong>Influencers:</strong> Reach out to streamers for gameplay reviews.
+                </div>
+            </section>
+
+            <section id="art">
+                <h2>Art Styles & Aesthetics</h2>
+                <p>Visual style makes an indie game distinct.</p>
+                <div class="img-slot">
+                    <img src="pixel_art_celeste.jpg" alt="Celeste Pixel Art">
+                    <span class="img-meta">Pixel Art: Low budget, high nostalgia</span>
+                </div>
+                <ul class="stats-list">
+                    <li><strong>Pixel Art:</strong> Accessible and nostalgic (Stardew Valley).</li>
+                    <li><strong>Hand-Drawn:</strong> Emphasizes craftsmanship (Hollow Knight).</li>
+                    <li><strong>Minimalist:</strong> Focuses on function and atmosphere (Limbo).</li>
+                </ul>
+            </section>
+
+            <section id="festivals">
+                <h2>Gatherings (Regional Festivals)</h2>
+                <p>Events in ASEAN to showcase your work.</p>
+                
+                <div class="img-slot">
+                    <img src="level_up_kl_poster.jpg" alt="Level Up KL Poster">
+                    <span class="img-meta">Premier Gaming Festival in Malaysia</span>
+                </div>
+
+                <table>
+                    <tr>
+                        <th>Country</th>
+                        <th>Event</th>
+                        <th>Description</th>
+                    </tr>
+                    <tr>
+                        <td><strong>Malaysia</strong></td>
+                        <td>Level Up KL</td>
+                        <td>Premier festival by MDEC with indie showcases.</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Philippines</strong></td>
+                        <td>ESGS</td>
+                        <td>Largest convention with indie showcases.</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Indonesia</strong></td>
+                        <td>Game Prime</td>
+                        <td>Highlights local games and partnerships.</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Singapore</strong></td>
+                        <td>GameStart Asia</td>
+                        <td>Features both indie and AAA games.</td>
+                    </tr>
+                </table>
+            </section>
+
+        </div>
+    </main>
+
+    <script>
+        // Simple active link highlighter
+        const sections = document.querySelectorAll('section');
+        const navLi = document.querySelectorAll('aside nav a');
+
+        document.querySelector('main').addEventListener('scroll', () => {
+            let current = '';
+            sections.forEach(section => {
+                const sectionTop = section.offsetTop;
+                if (document.querySelector('main').scrollTop >= (sectionTop - 150)) {
+                    current = section.getAttribute('id');
+                }
+            });
+            navLi.forEach(a => {
+                a.classList.remove('active');
+                if (a.getAttribute('href') === '#' + current) {
+                    a.classList.add('active');
+                }
+            });
+        });
+    </script>
+</body>
+</html>

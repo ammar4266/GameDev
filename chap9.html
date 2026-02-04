@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chapter 9: Level & Environmental Design</title>
+    <style>
+        /* --- RPG THEME CORE VARIABLES --- */
+        :root {
+            --bg-dark: #050505;
+            --bg-panel: #110f0e;
+            --sidebar-bg: #0a0807;
+            --text-primary: #cbbca0;
+            --text-header: #f8b700;
+            --text-highlight: #ffdd57;
+            --border-gold: #c79c6e;
+            --border-dim: #4a3e32;
+            --accent-rare: #0070dd;
+            --accent-epic: #a335ee;
+            --accent-legendary: #ff8000;
+            --code-bg: #1e1e1e;
+        }
+
+        /* --- LAYOUT & SCROLLING --- */
+        * { box-sizing: border-box; }
+        
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg-dark);
+            color: var(--text-primary);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            height: 100vh;
+            display: grid;
+            grid-template-columns: 300px 1fr; /* Sidebar | Content */
+            grid-template-rows: 80px 1fr;     /* Header | Main */
+            grid-template-areas: 
+                "logo header"
+                "sidebar content";
+            overflow: hidden;
+        }
+
+        /* --- HEADER AREA --- */
+        header {
+            grid-area: header;
+            background: linear-gradient(to bottom, #1a1510, #050505);
+            border-bottom: 2px solid var(--border-gold);
+            display: flex;
+            align-items: center;
+            padding: 0 40px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.8);
+            z-index: 10;
+        }
+        
+        h1 {
+            font-family: 'Cinzel', serif; /* If available, else serif */
+            color: var(--text-header);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-size: 1.8rem;
+            margin: 0;
+            text-shadow: 0 0 10px rgba(248, 183, 0, 0.4);
+        }
+
+        .logo-area {
+            grid-area: logo;
+            background-color: var(--sidebar-bg);
+            border-bottom: 2px solid var(--border-gold);
+            border-right: 2px solid var(--border-dim);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: var(--border-gold);
+            font-size: 1.2rem;
+            letter-spacing: 3px;
+        }
+
+        /* --- SIDEBAR NAVIGATION (<ASIDE>) --- */
+        aside {
+            grid-area: sidebar;
+            background-color: var(--sidebar-bg);
+            border-right: 2px solid var(--border-dim);
+            overflow-y: auto;
+            padding: 20px 0;
+        }
+
+        aside .nav-category {
+            padding: 15px 25px 5px 25px;
+            color: var(--text-highlight);
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            opacity: 0.7;
+            margin-top: 10px;
+        }
+
+        aside nav a {
+            display: block;
+            padding: 12px 25px;
+            color: #999;
+            text-decoration: none;
+            transition: all 0.2s ease;
+            border-left: 3px solid transparent;
+            font-size: 0.95rem;
+        }
+
+        aside nav a:hover {
+            background: linear-gradient(90deg, rgba(199, 156, 110, 0.1), transparent);
+            color: var(--text-primary);
+            border-left-color: var(--border-gold);
+            padding-left: 30px; /* Slide effect */
+        }
+
+        aside nav a.active {
+            color: var(--text-header);
+            background: linear-gradient(90deg, rgba(248, 183, 0, 0.1), transparent);
+            border-left-color: var(--text-header);
+            font-weight: bold;
+        }
+
+        /* --- MAIN CONTENT SCROLL AREA --- */
+        main {
+            grid-area: content;
+            padding: 0;
+            overflow-y: auto;
+            scroll-behavior: smooth;
+            background-image: url('https://www.transparenttextures.com/patterns/black-scales.png');
+        }
+
+        .content-wrapper {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 60px;
+        }
+
+        /* --- TYPOGRAPHY & ELEMENTS --- */
+        h2 {
+            font-family: 'Georgia', serif;
+            color: #fff;
+            font-size: 2.2rem;
+            border-bottom: 1px solid var(--border-dim);
+            padding-bottom: 15px;
+            margin-top: 60px;
+        }
+        
+        h3 {
+            color: var(--border-gold);
+            font-size: 1.5rem;
+            margin-top: 40px;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+        }
+        
+        h3::before {
+            content: "◆";
+            margin-right: 10px;
+            font-size: 0.8em;
+            color: var(--accent-rare);
+        }
+
+        p {
+            line-height: 1.8;
+            margin-bottom: 20px;
+            color: #ccc;
+        }
+
+        /* --- CUSTOM RPG COMPONENTS --- */
+        
+        /* 1. The Scroll/Paper Box */
+        .lore-box {
+            background: #1a1817;
+            border: 1px solid var(--border-dim);
+            padding: 25px;
+            border-radius: 4px;
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.8);
+            margin: 30px 0;
+        }
+
+        /* 2. Spell/Mnemonic Box */
+        .spell-card {
+            background: linear-gradient(135deg, rgba(163, 53, 238, 0.1), transparent);
+            border: 1px solid var(--accent-epic);
+            border-left-width: 5px;
+            padding: 20px;
+            margin: 30px 0;
+            border-radius: 0 5px 5px 0;
+        }
+        .spell-title {
+            color: var(--accent-epic);
+            font-weight: bold;
+            text-transform: uppercase;
+            display: block;
+            margin-bottom: 10px;
+            letter-spacing: 1px;
+        }
+
+        /* 3. The Loot Table */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background-color: #0f0f0f;
+            border: 1px solid var(--border-dim);
+            margin: 30px 0;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.5);
+        }
+        th {
+            background-color: #241e19;
+            color: var(--text-header);
+            padding: 15px;
+            text-align: left;
+            border-bottom: 2px solid var(--border-gold);
+            text-transform: uppercase;
+            font-size: 0.9rem;
+        }
+        td {
+            padding: 15px;
+            border-bottom: 1px solid #333;
+            vertical-align: top;
+        }
+        tr:hover td {
+            background-color: rgba(255, 255, 255, 0.03);
+        }
+
+        /* 4. Code Runes */
+        .code-rune {
+            background-color: var(--code-bg);
+            border: 1px solid #333;
+            border-radius: 5px;
+            padding: 20px;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 0.9rem;
+            color: #d4d4d4;
+            overflow-x: auto;
+            margin: 20px 0;
+            position: relative;
+        }
+        .code-rune::before {
+            content: "DESIGN PROTOCOL";
+            position: absolute;
+            top: 0;
+            right: 0;
+            background: #333;
+            color: #fff;
+            font-size: 0.7rem;
+            padding: 2px 8px;
+            border-bottom-left-radius: 5px;
+        }
+        .kw { color: #569cd6; } /* Keyword */
+        .ty { color: #4ec9b0; } /* Type */
+        .fn { color: #dcdcaa; } /* Function */
+        .str { color: #ce9178; } /* String */
+        .com { color: #6a9955; } /* Comment */
+
+        /* 5. Image Slot */
+        .img-slot {
+            background: #0a0a0a;
+            border: 1px solid var(--border-dim);
+            padding: 10px;
+            text-align: center;
+            margin: 30px 0;
+            transition: 0.3s;
+        }
+        .img-slot:hover {
+            border-color: var(--border-gold);
+        }
+        .img-slot img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 2px;
+            box-shadow: 0 0 15px rgba(0,0,0,0.5);
+            display: block;
+            margin: 0 auto;
+        }
+        .img-meta {
+            display: block;
+            margin-top: 10px;
+            font-size: 0.8rem;
+            color: var(--accent-rare);
+            font-family: monospace;
+            font-style: italic;
+        }
+
+        /* List Styling */
+        ul.stats-list {
+            list-style: none;
+            padding: 0;
+        }
+        ul.stats-list li {
+            padding: 8px 0;
+            padding-left: 25px;
+            position: relative;
+        }
+        ul.stats-list li::before {
+            content: "➤";
+            position: absolute;
+            left: 0;
+            color: var(--border-gold);
+            font-size: 0.8rem;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="logo-area">BITM 3133</div>
+
+    <header>
+        <h1>Lecture 9: Level & Environmental Design</h1>
+    </header>
+
+    <aside>
+        <div class="nav-category">Core Concepts</div>
+        <nav>
+            <a href="#intro" class="active">Introduction</a>
+            <a href="#types">Level Design Types</a>
+            <a href="#principles">Core Principles</a>
+        </nav>
+
+        <div class="nav-category">Visuals & Story</div>
+        <nav>
+            <a href="#guidance">Visual Language</a>
+            <a href="#storytelling">Environmental Storytelling</a>
+            <a href="#audio">Sound and Audio Cues</a>
+        </nav>
+
+        <div class="nav-category">Construction</div>
+        <nav>
+            <a href="#greybox">Blockout & Greyboxing</a>
+            <a href="#verticality">Verticality in Levels</a>
+            <a href="#playtest">Playtesting</a>
+        </nav>
+    </aside>
+
+    <main>
+        <div class="content-wrapper">
+
+            <section id="intro">
+                <h2>Introduction to Level Design</h2>
+                <div class="lore-box">
+                    <strong>Definition:</strong> Level Design is the process of creating game environments and settings where players interact, explore, and progress through the game.
+                </div>
+                <p><strong>Purpose of Level Design:</strong></p>
+                <ul class="stats-list">
+                    <li><strong>Immersion:</strong> Crafting believable worlds that pull players into the game experience.</li>
+                    <li><strong>Player Guidance:</strong> Using visuals, layout, and cues to direct players along the intended path.</li>
+                    <li><strong>Engagement:</strong> Balancing challenge, exploration, and reward to keep players interested.</li>
+                </ul>
+                <div class="spell-card">
+                    <span class="spell-title">Key Goals</span>
+                    1. Create a flow that feels natural and enjoyable.<br>
+                    2. Integrate gameplay elements like puzzles and combat seamlessly.<br>
+                    3. Support the game's story via environmental storytelling.
+                </div>
+            </section>
+
+            <section id="types">
+                <h2>Level Design Types</h2>
+                <p>Different gameplay styles utilize different level structures.</p>
+                
+                <div class="img-slot">
+                    <img src="level_design_types.jpg" alt="Level Design Types Diagram">
+                    <span class="img-meta">Examples of level structures (Linear, Branched, Organic)</span>
+                </div>
+            </section>
+
+            <section id="principles">
+                <h2>Core Principles of Level Design</h2>
+                
+                <h3>1. Balance & Pacing</h3>
+                <div class="lore-box">
+                    <ul class="stats-list">
+                        <li><strong>Challenge vs. Exploration:</strong> Levels should provide a mix of challenges and exploration opportunities to cater to different player preferences.</li>
+                        <li><strong>Pacing:</strong> Effective pacing creates a rhythm in gameplay, alternating between intense and calm moments to sustain interest.</li>
+                    </ul>
+                </div>
+
+                <h3>2. Guidance & Engagement</h3>
+                <ul class="stats-list">
+                    <li><strong>Player Guidance:</strong> Use subtle cues like lighting, colors, or paths to guide players naturally without explicit instructions.</li>
+                    <li><strong>Engagement:</strong> Diverse elements like puzzles and enemies encourage players to experiment.</li>
+                </ul>
+            </section>
+
+            <section id="guidance">
+                <h2>Visual Language and Player Guidance</h2>
+                <p>Visual language refers to using visual elements (colors, shapes, lighting) to communicate without text.</p>
+
+                <div class="img-slot">
+                    <img src="visual_guidance.jpg" alt="Visual Guidance in Games">
+                    <span class="img-meta">Visual cues using lighting and color</span>
+                </div>
+
+                <table>
+                    <tr>
+                        <th>Technique</th>
+                        <th>Function</th>
+                        <th>Example</th>
+                    </tr>
+                    <tr>
+                        <td><strong>Lighting</strong></td>
+                        <td>Draws attention and sets mood. Bright areas signal safety; dark areas suggest danger.</td>
+                        <td>Spotlights on important objects.</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Color</strong></td>
+                        <td>Signifies importance or mood.</td>
+                        <td>Red door for objective, green for exit.</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Landmarks</strong></td>
+                        <td>Distinct features acting as navigation anchors.</td>
+                        <td>Towers or statues positioned visibly.</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Signposting</strong></td>
+                        <td>Visual cues directing players without words.</td>
+                        <td>Arrows, footprints, or lighting on pathways.</td>
+                    </tr>
+                </table>
+            </section>
+
+            <section id="storytelling">
+                <h2>Environmental Storytelling</h2>
+                <div class="lore-box">
+                    <strong>Definition:</strong> The practice of conveying story elements and background information through the game environment itself.
+                </div>
+                <p><strong>Key Elements:</strong></p>
+                <ul class="stats-list">
+                    <li><strong>Visual Cues:</strong> Scattered objects, signs, and damage hint at past events or lore.</li>
+                    <li><strong>Details:</strong> A broken fence or graffiti can communicate conflict without dialogue.</li>
+                    <li><strong>Atmosphere:</strong> Builds a mood that reinforces the narrative tone.</li>
+                </ul>
+            </section>
+
+            <section id="challenges">
+                <h2>Challenge and Reward Balance</h2>
+                <div class="spell-card">
+                    <span class="spell-title">Types of Challenges</span>
+                    * <strong>Skill-Based:</strong> Dexterity and timing (combat, jumping).<br>
+                    * <strong>Puzzle:</strong> Logic and pattern recognition (riddles, unlocking doors).<br>
+                    * <strong>Exploration:</strong> Searching for hidden items.
+                </div>
+
+                <h3>Rewards</h3>
+                <ul class="stats-list">
+                    <li><strong>Intrinsic:</strong> Satisfaction from progress or discovery.</li>
+                    <li><strong>Extrinsic:</strong> Tangible items like collectibles or power-ups.</li>
+                    <li><strong>Narrative:</strong> Revealing story details.</li>
+                </ul>
+                <p><em>Remember: Rewards must be proportional to the difficulty.</em></p>
+            </section>
+
+            <section id="greybox">
+                <h2>Blockout and Greyboxing Techniques</h2>
+                <p>Blockout and greyboxing are early-stage techniques using simple shapes (cubes/planes) to define structure.</p>
+                
+                <div class="code-rune">
+<span class="com">// GREYBOXING PROTOCOL</span>
+<span class="kw">function</span> <span class="fn">BlockoutLevel</span>() {
+    <span class="com">// 1. Speed</span>
+    <span class="str">"Quickly build layouts using simple shapes."</span>;
+
+    <span class="com">// 2. Functionality</span>
+    <span class="str">"Focus on gameplay flow and mechanics, NOT art."</span>;
+
+    <span class="com">// 3. Iteration</span>
+    <span class="str">"Test and adjust based on feedback before detailing."</span>;
+}
+                </div>
+            </section>
+
+            <section id="verticality">
+                <h2>Designing Verticality in Levels</h2>
+                <p>Verticality involves using height and depth to create multi-layered spaces instead of flat planes.</p>
+                
+                <div class="spell-card">
+                    <span class="spell-title">Benefits</span>
+                    <ul class="stats-list">
+                        <li><strong>Exploration:</strong> Stairs and ledges encourage checking different perspectives.</li>
+                        <li><strong>Strategy:</strong> High ground provides tactical advantages in combat or stealth.</li>
+                        <li><strong>Immersion:</strong> Makes the world feel more realistic and complex.</li>
+                    </ul>
+                </div>
+                <p><em>Design Tip: Use cues like lighting to show climbable areas.</em></p>
+            </section>
+
+            <section id="audio">
+                <h2>Sound and Audio Cues in Level Design</h2>
+                <p>Sound enhances immersion and reinforces visual cues.</p>
+                <table>
+                    <tr>
+                        <th>Type</th>
+                        <th>Function</th>
+                    </tr>
+                    <tr>
+                        <td><strong>Ambient</strong></td>
+                        <td>Sets the mood (e.g., rushing water hinting at a river).</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Directional</strong></td>
+                        <td>Sounds get louder as you approach, drawing you in.</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Interactive</strong></td>
+                        <td>Feedback for actions like opening doors or collecting items.</td>
+                    </tr>
+                </table>
+            </section>
+
+            <section id="playtest">
+                <h2>Playtesting Your Level</h2>
+                <div class="lore-box">
+                    <strong>Purpose:</strong> Playtesting evaluates how well the level design works, revealing issues in flow and difficulty that aren't obvious to the creator.
+                </div>
+                <p><strong>What to Look For:</strong></p>
+                <ul class="stats-list">
+                    <li><strong>Navigation:</strong> Do players get lost?</li>
+                    <li><strong>Balance:</strong> Is the difficulty appropriate?</li>
+                    <li><strong>Cues:</strong> Did they notice the lighting/color guides?</li>
+                </ul>
+            </section>
+
+        </div>
+    </main>
+
+    <script>
+        // Simple active link highlighter
+        const sections = document.querySelectorAll('section');
+        const navLi = document.querySelectorAll('aside nav a');
+
+        document.querySelector('main').addEventListener('scroll', () => {
+            let current = '';
+            sections.forEach(section => {
+                const sectionTop = section.offsetTop;
+                if (document.querySelector('main').scrollTop >= (sectionTop - 150)) {
+                    current = section.getAttribute('id');
+                }
+            });
+            navLi.forEach(a => {
+                a.classList.remove('active');
+                if (a.getAttribute('href') === '#' + current) {
+                    a.classList.add('active');
+                }
+            });
+        });
+    </script>
+</body>
+</html>
